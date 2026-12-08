@@ -1,3 +1,5 @@
+import Foundation
+
 /// Immutable geographic point validated on creation.
 public struct Coordinates: Equatable, Sendable {
     public let latitude: Double
@@ -12,5 +14,18 @@ public struct Coordinates: Equatable, Sendable {
         }
         self.latitude = latitude
         self.longitude = longitude
+    }
+
+    /// Great-circle distance to another point in meters (haversine, spherical Earth).
+    public func distance(to other: Coordinates) -> Double {
+        let earthRadius = 6_371_000.0
+        let lat1 = latitude * .pi / 180
+        let lat2 = other.latitude * .pi / 180
+        let deltaLat = lat2 - lat1
+        let deltaLon = (other.longitude - longitude) * .pi / 180
+
+        let a = sin(deltaLat / 2) * sin(deltaLat / 2)
+            + cos(lat1) * cos(lat2) * sin(deltaLon / 2) * sin(deltaLon / 2)
+        return earthRadius * 2 * atan2(sqrt(a), sqrt(1 - a))
     }
 }
