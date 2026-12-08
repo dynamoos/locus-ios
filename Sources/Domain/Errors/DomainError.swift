@@ -2,4 +2,5 @@
 public enum DomainError: Error, Equatable, Sendable {
     case invalidLatitude(Double)
     case invalidLongitude(Double)
+    case invalidSpeed(Double)
 }
