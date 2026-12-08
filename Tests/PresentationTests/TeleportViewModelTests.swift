@@ -1,0 +1,49 @@
+import Testing
+import Application
+import Domain
+import Infrastructure
+import Presentation
+
+@MainActor
+struct TeleportViewModelTests {
+    private func makeViewModel() -> (TeleportViewModel, FakeLocationController) {
+        let fake = FakeLocationController()
+        let handler = SetLocationHandler(controller: fake)
+        return (TeleportViewModel(setLocation: handler), fake)
+    }
+
+    @Test func rejectsTextThatIsNotANumber() async {
+        let (viewModel, fake) = makeViewModel()
+        viewModel.latitude = "hola"
+        viewModel.longitude = "0"
+
+        await viewModel.submit()
+
+        #expect(viewModel.status == .failure(.notANumber))
+        #expect(await fake.current == nil)
+    }
+
+    @Test func rejectsOutOfRangeLatitude() async {
+        let (viewModel, fake) = makeViewModel()
+        viewModel.latitude = "500"
+        viewModel.longitude = "0"
+
+        await viewModel.submit()
+
+        #expect(viewModel.status == .failure(.outOfRange))
+        #expect(await fake.current == nil)
+    }
+
+    @Test func setsLocationOnSuccess() async {
+        let (viewModel, fake) = makeViewModel()
+        viewModel.latitude = "-12.06"
+        viewModel.longitude = "-77.03"
+
+        await viewModel.submit()
+
+        #expect(viewModel.status == .success)
+        let current = await fake.current
+        #expect(current?.latitude == -12.06)
+        #expect(current?.longitude == -77.03)
+    }
+}
