@@ -6,6 +6,14 @@ struct TeleportView: View {
 
     var body: some View {
         VStack(spacing: 16) {
+            LocationMap(
+                pins: pins,
+                onTap: { latitude, longitude in
+                    viewModel.choose(latitude: latitude, longitude: longitude)
+                }
+            )
+            .frame(maxHeight: .infinity)
+
             TextField("teleport.latitude", text: $viewModel.latitude)
                 .textFieldStyle(.roundedBorder)
                 .keyboardType(.numbersAndPunctuation)
@@ -24,6 +32,18 @@ struct TeleportView: View {
             }
         }
         .padding()
+    }
+
+    private var pins: [MapPin] {
+        guard let chosen = viewModel.chosen else { return [] }
+        return [
+            MapPin(
+                id: "chosen",
+                title: "teleport.chosenSpot",
+                latitude: chosen.latitude,
+                longitude: chosen.longitude
+            )
+        ]
     }
 
     private var statusText: LocalizedStringKey? {
