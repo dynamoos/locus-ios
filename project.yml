@@ -1,0 +1,28 @@
+name: Locus
+options:
+  bundleIdPrefix: com.agomez
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  locus:
+    path: .
+targets:
+  Locus:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: locus
+        product: Domain
+      - package: locus
+        product: Application
+      - package: locus
+        product: Infrastructure
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.agomez.locus
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: FBCZQH5M6J
+        SWIFT_VERSION: "6.0"
