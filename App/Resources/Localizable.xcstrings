@@ -3,50 +3,130 @@
   "strings" : {
     "teleport.latitude" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Latitude" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Latitud" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latitude"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latitud"
+          }
+        }
       }
     },
     "teleport.longitude" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Longitude" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Longitud" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longitude"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longitud"
+          }
+        }
       }
     },
     "teleport.setLocation" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Set Location" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Fijar ubicación" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set Location"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fijar ubicación"
+          }
+        }
       }
     },
     "teleport.status.loading" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Setting location…" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Fijando ubicación…" } }
-      }
-    },
-    "teleport.status.success" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Location set" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ubicación fijada" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setting location…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fijando ubicación…"
+          }
+        }
       }
     },
     "teleport.status.notANumber" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter valid numbers" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ingresá números válidos" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter valid numbers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingresá números válidos"
+          }
+        }
       }
     },
     "teleport.status.outOfRange" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Out of range" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Fuera de rango" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Out of range"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuera de rango"
+          }
+        }
+      }
+    },
+    "teleport.status.success" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location set"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ubicación fijada"
+          }
+        }
       }
     },
     "teleport.status.unexpected" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Something went wrong" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Algo salió mal" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something went wrong"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo salió mal"
+          }
+        }
       }
     }
   },
