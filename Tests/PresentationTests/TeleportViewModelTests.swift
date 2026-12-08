@@ -46,4 +46,45 @@ struct TeleportViewModelTests {
         #expect(current?.latitude == -12.06)
         #expect(current?.longitude == -77.03)
     }
+
+    @Test func choosingAPointFillsTheFields() {
+        let (viewModel, _) = makeViewModel()
+
+        viewModel.choose(latitude: -12.06398, longitude: -77.0392)
+
+        #expect(viewModel.latitude == "-12.06398")
+        #expect(viewModel.longitude == "-77.03920")
+    }
+
+    @Test func chosenIsTheTypedPoint() {
+        let (viewModel, _) = makeViewModel()
+        viewModel.latitude = "-12.06"
+        viewModel.longitude = "-77.03"
+
+        #expect(viewModel.chosen?.latitude == -12.06)
+        #expect(viewModel.chosen?.longitude == -77.03)
+    }
+
+    @Test func chosenIsNilWhenTheFieldsAreNotAValidPoint() {
+        let (viewModel, _) = makeViewModel()
+
+        viewModel.latitude = "hola"
+        viewModel.longitude = "0"
+        #expect(viewModel.chosen == nil)
+
+        viewModel.latitude = "500"
+        #expect(viewModel.chosen == nil)
+    }
+
+    @Test func aPointChosenOnTheMapCanBeSubmitted() async {
+        let (viewModel, fake) = makeViewModel()
+        viewModel.choose(latitude: -12.06398, longitude: -77.0392)
+
+        await viewModel.submit()
+
+        #expect(viewModel.status == .success)
+        let current = await fake.current
+        #expect(current?.latitude == -12.06398)
+        #expect(current?.longitude == -77.0392)
+    }
 }

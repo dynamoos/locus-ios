@@ -1,5 +1,6 @@
 import Application
 import Domain
+import Foundation
 import Observation
 
 /// State and actions of the teleport screen.
@@ -23,8 +24,18 @@ public final class TeleportViewModel {
 
     private let setLocation: SetLocationHandler
 
+    public var chosen: Coordinates? {
+        guard let lat = Double(latitude), let lon = Double(longitude) else { return nil }
+        return try? Coordinates(latitude: lat, longitude: lon)
+    }
+
     public init(setLocation: SetLocationHandler) {
         self.setLocation = setLocation
+    }
+
+    public func choose(latitude: Double, longitude: Double) {
+        self.latitude = String(format: "%.5f", latitude)
+        self.longitude = String(format: "%.5f", longitude)
     }
 
     public func submit() async {
