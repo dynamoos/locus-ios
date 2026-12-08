@@ -12,7 +12,7 @@ struct Container {
         let controller = FakeLocationController()
         self.setLocation = SetLocationHandler(controller: controller)
         self.clearLocation = ClearLocationHandler(controller: controller)
-        self.searchPlace = SearchPlaceHandler(searcher: FakePlaceSearcher())
+        self.searchPlace = SearchPlaceHandler(searcher: MapKitPlaceSearcher())
     }
 
     @MainActor
