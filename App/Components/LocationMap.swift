@@ -11,11 +11,12 @@ struct MapPin: Identifiable {
 /// Map that draws pins and reports where the user taps.
 struct LocationMap: View {
     let pins: [MapPin]
+    @Binding var camera: MapCameraPosition
     let onTap: (Double, Double) -> Void
 
     var body: some View {
         MapReader { proxy in
-            Map {
+            Map(position: $camera) {
                 ForEach(pins) { pin in
                     Marker(
                         pin.title,

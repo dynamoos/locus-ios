@@ -65,6 +65,22 @@
         }
       }
     },
+    "teleport.search" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search a place"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar un lugar"
+          }
+        }
+      }
+    },
     "teleport.setLocation" : {
       "localizations" : {
         "en" : {
@@ -102,13 +118,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setting location…"
+            "value" : "Working…"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fijando ubicación…"
+            "value" : "Procesando…"
           }
         }
       }
