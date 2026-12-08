@@ -3,11 +3,11 @@ import Infrastructure
 
 /// Composition root that wires use cases to their adapters.
 struct Container {
-    let setLocation: SetLocation
+    let setLocation: SetLocationHandler
 
     init() {
         let controller = FakeLocationController()
-        self.setLocation = SetLocation(controller: controller)
+        self.setLocation = SetLocationHandler(controller: controller)
     }
 
     @MainActor

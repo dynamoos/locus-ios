@@ -21,9 +21,9 @@ final class TeleportViewModel {
     var longitude = ""
     private(set) var status: Status = .idle
 
-    private let setLocation: SetLocation
+    private let setLocation: SetLocationHandler
 
-    init(setLocation: SetLocation) {
+    init(setLocation: SetLocationHandler) {
         self.setLocation = setLocation
     }
 
@@ -34,7 +34,7 @@ final class TeleportViewModel {
         }
         status = .loading
         do {
-            try await setLocation.execute(latitude: lat, longitude: lon)
+            try await setLocation.execute(SetLocationCommand(latitude: lat, longitude: lon))
             status = .success
         } catch is DomainError {
             status = .failure(.outOfRange)
