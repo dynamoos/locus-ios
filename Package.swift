@@ -5,12 +5,14 @@ import PackageDescription
 let package = Package(
     name: "locus",
     platforms: [
-        .iOS(.v17)
+        .iOS(.v17),
+        .macOS(.v14)
     ],
     products: [
         .library(name: "Domain", targets: ["Domain"]),
         .library(name: "Application", targets: ["Application"]),
-        .library(name: "Infrastructure", targets: ["Infrastructure"])
+        .library(name: "Infrastructure", targets: ["Infrastructure"]),
+        .library(name: "Presentation", targets: ["Presentation"])
     ],
     dependencies: [],
     targets: [
@@ -23,6 +25,10 @@ let package = Package(
         ),
         .target(
             name: "Infrastructure",
+            dependencies: ["Application", "Domain"]
+        ),
+        .target(
+            name: "Presentation",
             dependencies: ["Application", "Domain"]
         ),
         .testTarget(

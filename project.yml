@@ -18,6 +18,8 @@ targets:
         product: Application
       - package: locus
         product: Infrastructure
+      - package: locus
+        product: Presentation
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.agomez.locus

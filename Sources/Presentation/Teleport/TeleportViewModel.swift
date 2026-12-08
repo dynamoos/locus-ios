@@ -5,29 +5,29 @@ import Observation
 /// State and actions of the teleport screen.
 @MainActor
 @Observable
-final class TeleportViewModel {
-    enum Status: Equatable {
+public final class TeleportViewModel {
+    public enum Status: Equatable {
         case idle, loading, success
         case failure(Failure)
     }
 
-    enum Failure: Equatable {
+    public enum Failure: Equatable {
         case notANumber
         case outOfRange
         case unexpected
     }
 
-    var latitude = ""
-    var longitude = ""
-    private(set) var status: Status = .idle
+    public var latitude = ""
+    public var longitude = ""
+    public private(set) var status: Status = .idle
 
     private let setLocation: SetLocationHandler
 
-    init(setLocation: SetLocationHandler) {
+    public init(setLocation: SetLocationHandler) {
         self.setLocation = setLocation
     }
 
-    func submit() async {
+    public func submit() async {
         guard let lat = Double(latitude), let lon = Double(longitude) else {
             status = .failure(.notANumber)
             return
