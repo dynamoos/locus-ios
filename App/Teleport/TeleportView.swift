@@ -27,6 +27,12 @@ struct TeleportView: View {
             .buttonStyle(.borderedProminent)
             .disabled(viewModel.status == .loading)
 
+            Button("teleport.backToReal") {
+                Task { await viewModel.clear() }
+            }
+            .buttonStyle(.bordered)
+            .disabled(viewModel.status == .loading)
+
             if let statusText {
                 Text(statusText)
             }
