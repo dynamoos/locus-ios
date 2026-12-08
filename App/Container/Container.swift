@@ -6,15 +6,21 @@ import Presentation
 struct Container {
     let setLocation: SetLocationHandler
     let clearLocation: ClearLocationHandler
+    let searchPlace: SearchPlaceHandler
 
     init() {
         let controller = FakeLocationController()
         self.setLocation = SetLocationHandler(controller: controller)
         self.clearLocation = ClearLocationHandler(controller: controller)
+        self.searchPlace = SearchPlaceHandler(searcher: FakePlaceSearcher())
     }
 
     @MainActor
     func makeTeleportViewModel() -> TeleportViewModel {
-        TeleportViewModel(setLocation: setLocation, clearLocation: clearLocation)
+        TeleportViewModel(
+            setLocation: setLocation,
+            clearLocation: clearLocation,
+            searchPlace: searchPlace
+        )
     }
 }

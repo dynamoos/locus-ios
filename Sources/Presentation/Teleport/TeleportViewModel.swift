@@ -15,24 +15,32 @@ public final class TeleportViewModel {
     public enum Failure: Equatable {
         case notANumber
         case outOfRange
+        case placeNotFound
         case unexpected
     }
 
     public var latitude = ""
     public var longitude = ""
+    public var searchText = ""
     public private(set) var status: Status = .idle
 
     private let setLocation: SetLocationHandler
     private let clearLocation: ClearLocationHandler
+    private let searchPlace: SearchPlaceHandler
 
     public var chosen: Coordinates? {
         guard let lat = Double(latitude), let lon = Double(longitude) else { return nil }
         return try? Coordinates(latitude: lat, longitude: lon)
     }
 
-    public init(setLocation: SetLocationHandler, clearLocation: ClearLocationHandler) {
+    public init(
+        setLocation: SetLocationHandler,
+        clearLocation: ClearLocationHandler,
+        searchPlace: SearchPlaceHandler
+    ) {
         self.setLocation = setLocation
         self.clearLocation = clearLocation
+        self.searchPlace = searchPlace
     }
 
     public func choose(latitude: Double, longitude: Double) {
@@ -51,6 +59,21 @@ public final class TeleportViewModel {
             status = .success
         } catch is DomainError {
             status = .failure(.outOfRange)
+        } catch {
+            status = .failure(.unexpected)
+        }
+    }
+
+    public func search() async {
+        status = .loading
+        do {
+            let command = SearchPlaceCommand(query: searchText)
+            guard let place = try await searchPlace.execute(command) else {
+                status = .failure(.placeNotFound)
+                return
+            }
+            choose(latitude: place.coordinates.latitude, longitude: place.coordinates.longitude)
+            status = .idle
         } catch {
             status = .failure(.unexpected)
         }

@@ -6,11 +6,22 @@ import Presentation
 
 @MainActor
 struct TeleportViewModelTests {
-    private func makeViewModel() -> (TeleportViewModel, FakeLocationController) {
+    private struct FailingSearcher: PlaceSearcher {
+        struct Unreachable: Error {}
+
+        func search(_ query: String) async throws -> [Place] {
+            throw Unreachable()
+        }
+    }
+
+    private func makeViewModel(
+        searcher: any PlaceSearcher = FakePlaceSearcher()
+    ) -> (TeleportViewModel, FakeLocationController) {
         let fake = FakeLocationController()
         let viewModel = TeleportViewModel(
             setLocation: SetLocationHandler(controller: fake),
-            clearLocation: ClearLocationHandler(controller: fake)
+            clearLocation: ClearLocationHandler(controller: fake),
+            searchPlace: SearchPlaceHandler(searcher: searcher)
         )
         return (viewModel, fake)
     }
@@ -112,5 +123,38 @@ struct TeleportViewModelTests {
         #expect(viewModel.latitude == "-12.06398")
         #expect(viewModel.longitude == "-77.03920")
         #expect(viewModel.chosen != nil)
+    }
+
+    @Test func searchMovesThePointToTheFirstResult() async throws {
+        let lima = Place(name: "Lima", coordinates: try Coordinates(latitude: -12.06398, longitude: -77.0392))
+        let (viewModel, _) = makeViewModel(searcher: FakePlaceSearcher(results: [lima]))
+        viewModel.searchText = "lima"
+
+        await viewModel.search()
+
+        #expect(viewModel.status == .idle)
+        #expect(viewModel.latitude == "-12.06398")
+        #expect(viewModel.longitude == "-77.03920")
+        #expect(viewModel.chosen == lima.coordinates)
+    }
+
+    @Test func searchWithNoResultsFailsAndKeepsThePoint() async {
+        let (viewModel, _) = makeViewModel()
+        viewModel.choose(latitude: -12.06398, longitude: -77.0392)
+        viewModel.searchText = "nowhere"
+
+        await viewModel.search()
+
+        #expect(viewModel.status == .failure(.placeNotFound))
+        #expect(viewModel.latitude == "-12.06398")
+    }
+
+    @Test func searchFailureIsUnexpected() async {
+        let (viewModel, _) = makeViewModel(searcher: FailingSearcher())
+        viewModel.searchText = "lima"
+
+        await viewModel.search()
+
+        #expect(viewModel.status == .failure(.unexpected))
     }
 }

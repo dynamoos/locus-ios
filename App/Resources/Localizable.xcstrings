@@ -145,6 +145,22 @@
         }
       }
     },
+    "teleport.status.placeNotFound" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place not found"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lugar no encontrado"
+          }
+        }
+      }
+    },
     "teleport.status.success" : {
       "localizations" : {
         "en" : {
