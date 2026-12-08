@@ -8,7 +8,7 @@ import Observation
 @Observable
 public final class TeleportViewModel {
     public enum Status: Equatable {
-        case idle, loading, success
+        case idle, loading, success, cleared
         case failure(Failure)
     }
 
@@ -23,14 +23,16 @@ public final class TeleportViewModel {
     public private(set) var status: Status = .idle
 
     private let setLocation: SetLocationHandler
+    private let clearLocation: ClearLocationHandler
 
     public var chosen: Coordinates? {
         guard let lat = Double(latitude), let lon = Double(longitude) else { return nil }
         return try? Coordinates(latitude: lat, longitude: lon)
     }
 
-    public init(setLocation: SetLocationHandler) {
+    public init(setLocation: SetLocationHandler, clearLocation: ClearLocationHandler) {
         self.setLocation = setLocation
+        self.clearLocation = clearLocation
     }
 
     public func choose(latitude: Double, longitude: Double) {
@@ -49,6 +51,16 @@ public final class TeleportViewModel {
             status = .success
         } catch is DomainError {
             status = .failure(.outOfRange)
+        } catch {
+            status = .failure(.unexpected)
+        }
+    }
+
+    public func clear() async {
+        status = .loading
+        do {
+            try await clearLocation.execute()
+            status = .cleared
         } catch {
             status = .failure(.unexpected)
         }

@@ -8,8 +8,11 @@ import Presentation
 struct TeleportViewModelTests {
     private func makeViewModel() -> (TeleportViewModel, FakeLocationController) {
         let fake = FakeLocationController()
-        let handler = SetLocationHandler(controller: fake)
-        return (TeleportViewModel(setLocation: handler), fake)
+        let viewModel = TeleportViewModel(
+            setLocation: SetLocationHandler(controller: fake),
+            clearLocation: ClearLocationHandler(controller: fake)
+        )
+        return (viewModel, fake)
     }
 
     @Test func rejectsTextThatIsNotANumber() async {
@@ -86,5 +89,28 @@ struct TeleportViewModelTests {
         let current = await fake.current
         #expect(current?.latitude == -12.06398)
         #expect(current?.longitude == -77.0392)
+    }
+
+    @Test func clearingAfterSettingResetsTheLocation() async {
+        let (viewModel, fake) = makeViewModel()
+        viewModel.choose(latitude: -12.06398, longitude: -77.0392)
+        await viewModel.submit()
+
+        await viewModel.clear()
+
+        #expect(viewModel.status == .cleared)
+        #expect(await fake.current == nil)
+    }
+
+    @Test func clearingKeepsTheChosenPoint() async {
+        let (viewModel, _) = makeViewModel()
+        viewModel.choose(latitude: -12.06398, longitude: -77.0392)
+        await viewModel.submit()
+
+        await viewModel.clear()
+
+        #expect(viewModel.latitude == "-12.06398")
+        #expect(viewModel.longitude == "-77.03920")
+        #expect(viewModel.chosen != nil)
     }
 }

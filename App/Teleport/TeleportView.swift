@@ -51,6 +51,7 @@ struct TeleportView: View {
         case .idle: nil
         case .loading: "teleport.status.loading"
         case .success: "teleport.status.success"
+        case .cleared: "teleport.status.cleared"
         case .failure(.notANumber): "teleport.status.notANumber"
         case .failure(.outOfRange): "teleport.status.outOfRange"
         case .failure(.unexpected): "teleport.status.unexpected"

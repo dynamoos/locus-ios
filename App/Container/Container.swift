@@ -5,14 +5,16 @@ import Presentation
 /// Composition root that wires use cases to their adapters.
 struct Container {
     let setLocation: SetLocationHandler
+    let clearLocation: ClearLocationHandler
 
     init() {
         let controller = FakeLocationController()
         self.setLocation = SetLocationHandler(controller: controller)
+        self.clearLocation = ClearLocationHandler(controller: controller)
     }
 
     @MainActor
     func makeTeleportViewModel() -> TeleportViewModel {
-        TeleportViewModel(setLocation: setLocation)
+        TeleportViewModel(setLocation: setLocation, clearLocation: clearLocation)
     }
 }

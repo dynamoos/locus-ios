@@ -65,6 +65,22 @@
         }
       }
     },
+    "teleport.status.cleared" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to real location"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ubicación real restaurada"
+          }
+        }
+      }
+    },
     "teleport.status.loading" : {
       "localizations" : {
         "en" : {
