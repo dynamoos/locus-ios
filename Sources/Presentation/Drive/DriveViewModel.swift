@@ -1,3 +1,4 @@
+import Application
 import Domain
 import Observation
 
@@ -5,10 +6,26 @@ import Observation
 @MainActor
 @Observable
 public final class DriveViewModel {
+    public enum Status: Equatable {
+        case idle, loading
+        case failure(Failure)
+    }
+
+    public enum Failure: Equatable {
+        case routeNotFound
+        case unexpected
+    }
+
     public private(set) var start: Coordinates?
     public private(set) var destination: Coordinates?
+    public private(set) var route: Route?
+    public private(set) var status: Status = .idle
 
-    public init() {}
+    private let findRoute: FindRouteHandler
+
+    public init(findRoute: FindRouteHandler) {
+        self.findRoute = findRoute
+    }
 
     public func choose(latitude: Double, longitude: Double) async {
         guard let point = try? Coordinates(latitude: latitude, longitude: longitude) else { return }
@@ -16,14 +33,39 @@ public final class DriveViewModel {
             start = point
         } else if destination == nil {
             destination = point
+            await loadRoute()
         } else {
             start = point
             destination = nil
+            route = nil
+            status = .idle
         }
     }
 
     public func clear() {
         start = nil
         destination = nil
+        route = nil
+        status = .idle
+    }
+
+    private func loadRoute() async {
+        guard let start, let destination else { return }
+        status = .loading
+        do {
+            let command = FindRouteCommand(
+                startLatitude: start.latitude,
+                startLongitude: start.longitude,
+                destinationLatitude: destination.latitude,
+                destinationLongitude: destination.longitude
+            )
+            let found = try await findRoute.execute(command)
+            guard self.start == start, self.destination == destination else { return }
+            route = found
+            status = found == nil ? .failure(.routeNotFound) : .idle
+        } catch {
+            guard self.start == start, self.destination == destination else { return }
+            status = .failure(.unexpected)
+        }
     }
 }
