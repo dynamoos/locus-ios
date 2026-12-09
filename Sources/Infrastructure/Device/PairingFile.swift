@@ -18,7 +18,19 @@ final class PairingFile {
         self.handle = handle
     }
 
+    /// Wraps a pairing record already opened by idevice.
+    init(handle: OpaquePointer) {
+        self.handle = handle
+    }
+
     deinit {
         rp_pairing_file_free(handle)
+    }
+
+    /// Saves the pairing record to disk.
+    ///
+    /// - Throws: If idevice cannot write the file.
+    func write(to url: URL) throws {
+        try IdeviceError.check(rp_pairing_file_write(handle, url.path))
     }
 }
