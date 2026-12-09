@@ -61,7 +61,9 @@ struct DriveView: View {
             .padding(.horizontal)
             Picker("drive.speed", selection: $viewModel.speedOption) {
                 ForEach(DriveViewModel.SpeedOption.allCases, id: \.self) { option in
-                    Text(title(for: option)).tag(option)
+                    Image(systemName: icon(for: option))
+                        .accessibilityLabel(title(for: option))
+                        .tag(option)
                 }
             }
             .pickerStyle(.segmented)
@@ -115,6 +117,15 @@ struct DriveView: View {
         case .cycling: "drive.speed.bike"
         case .driving: "drive.speed.drive"
         case .custom: "drive.speed.custom"
+        }
+    }
+
+    private func icon(for option: DriveViewModel.SpeedOption) -> String {
+        switch option {
+        case .walking: "figure.walk"
+        case .cycling: "bicycle"
+        case .driving: "car"
+        case .custom: "slider.horizontal.3"
         }
     }
 
