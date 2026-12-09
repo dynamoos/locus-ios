@@ -68,6 +68,12 @@ struct DriveView: View {
             }
             .pickerStyle(.segmented)
             .padding(.horizontal)
+            if viewModel.speedOption == .custom {
+                Slider(value: $viewModel.customSpeed, in: 1...150, step: 1) {
+                    Text("drive.speed")
+                }
+                .padding(.horizontal)
+            }
             if let speed = viewModel.speed {
                 Text(String(format: "%g km/h", speed.kilometersPerHour))
                     .foregroundStyle(.secondary)
