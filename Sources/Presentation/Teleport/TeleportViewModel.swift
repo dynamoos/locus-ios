@@ -25,14 +25,14 @@ public final class TeleportViewModel {
     public var searchText = ""
     public private(set) var status: Status = .idle
 
-    private let setLocation: SetLocationHandler
-    private let clearLocation: ClearLocationHandler
-    private let searchPlace: SearchPlaceHandler
-
     public var chosen: Coordinates? {
         guard let lat = Double(latitude), let lon = Double(longitude) else { return nil }
         return try? Coordinates(latitude: lat, longitude: lon)
     }
+
+    private let setLocation: SetLocationHandler
+    private let clearLocation: ClearLocationHandler
+    private let searchPlace: SearchPlaceHandler
 
     public init(
         setLocation: SetLocationHandler,
@@ -49,22 +49,6 @@ public final class TeleportViewModel {
         self.longitude = String(format: "%.5f", longitude)
     }
 
-    public func submit() async {
-        guard let lat = Double(latitude), let lon = Double(longitude) else {
-            status = .failure(.notANumber)
-            return
-        }
-        status = .loading
-        do {
-            try await setLocation.execute(SetLocationCommand(latitude: lat, longitude: lon))
-            status = .success
-        } catch is DomainError {
-            status = .failure(.outOfRange)
-        } catch {
-            status = .failure(.unexpected)
-        }
-    }
-
     public func search() async {
         status = .loading
         do {
@@ -77,6 +61,22 @@ public final class TeleportViewModel {
             status = .idle
         } catch PlaceSearchError.unavailable {
             status = .failure(.searchUnavailable)
+        } catch {
+            status = .failure(.unexpected)
+        }
+    }
+
+    public func submit() async {
+        guard let lat = Double(latitude), let lon = Double(longitude) else {
+            status = .failure(.notANumber)
+            return
+        }
+        status = .loading
+        do {
+            try await setLocation.execute(SetLocationCommand(latitude: lat, longitude: lon))
+            status = .success
+        } catch is DomainError {
+            status = .failure(.outOfRange)
         } catch {
             status = .failure(.unexpected)
         }

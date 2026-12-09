@@ -1,7 +1,7 @@
 import Testing
 import Domain
 import Infrastructure
-@testable import Application
+import Application
 
 struct SetLocationHandlerTests {
     @Test func setsValidCoordinatesOnTheController() async throws {
