@@ -11,7 +11,6 @@ struct MapPin: Identifiable {
 /// Map that draws pins and reports where the user taps.
 struct LocationMap: View {
     let pins: [MapPin]
-    var path: [CLLocationCoordinate2D] = []
     @Binding var camera: MapCameraPosition
     let onTap: (Double, Double) -> Void
 
@@ -27,8 +26,6 @@ struct LocationMap: View {
                         )
                     )
                 }
-                MapPolyline(coordinates: path)
-                    .stroke(.blue, lineWidth: 5)
             }
             .onTapGesture { point in
                 if let coordinate = proxy.convert(point, from: .local) {
