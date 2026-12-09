@@ -9,22 +9,28 @@ struct DriveView: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            SearchBar(text: $viewModel.searchText) {
-                Task {
-                    await viewModel.search()
-                    if viewModel.status == .idle, let found = viewModel.destination ?? viewModel.start {
-                        camera = .region(
-                            MKCoordinateRegion(
-                                center: CLLocationCoordinate2D(
-                                    latitude: found.latitude,
-                                    longitude: found.longitude
-                                ),
-                                span: MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02)
+            SearchBar(
+                text: $viewModel.searchText,
+                onSubmit: {
+                    Task {
+                        await viewModel.search()
+                        if viewModel.status == .idle, let found = viewModel.destination ?? viewModel.start {
+                            camera = .region(
+                                MKCoordinateRegion(
+                                    center: CLLocationCoordinate2D(
+                                        latitude: found.latitude,
+                                        longitude: found.longitude
+                                    ),
+                                    span: MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02)
+                                )
                             )
-                        )
+                        }
                     }
+                },
+                onUse: { latitude, longitude in
+                    viewModel.choose(latitude: latitude, longitude: longitude)
                 }
-            }
+            )
             .padding(.horizontal)
             LocationMap(
                 pins: pins,
