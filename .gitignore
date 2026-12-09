@@ -8,5 +8,5 @@ xcuserdata/
 *.xcodeproj
 
 # Built by scripts/build-idevice.sh
-Vendor/idevice/
+Vendor/IdeviceFFI.xcframework/
 Vendor/.idevice-src/

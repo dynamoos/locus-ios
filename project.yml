@@ -20,6 +20,8 @@ targets:
         product: Infrastructure
       - package: locus
         product: Presentation
+      - framework: Vendor/IdeviceFFI.xcframework
+        embed: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.agomez.locus
@@ -30,10 +32,4 @@ targets:
         SWIFT_VERSION: "6.0"
         SWIFT_EMIT_LOC_STRINGS: YES
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
-        HEADER_SEARCH_PATHS: $(SRCROOT)/Vendor/idevice/include
-        "LIBRARY_SEARCH_PATHS[sdk=iphoneos*]": $(SRCROOT)/Vendor/idevice/lib
-        "OTHER_LDFLAGS[sdk=iphoneos*]":
-          - -lidevice_ffi
-          - -liconv
-          - -framework
-          - CoreFoundation
+        "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
