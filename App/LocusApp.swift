@@ -3,11 +3,18 @@ import SwiftUI
 
 @main
 struct LocusApp: App {
-    @State private var viewModel = Container().makeTeleportViewModel()
+    @State private var teleportViewModel: TeleportViewModel
+    @State private var driveViewModel: DriveViewModel
+
+    init() {
+        let container = Container()
+        _teleportViewModel = State(initialValue: container.makeTeleportViewModel())
+        _driveViewModel = State(initialValue: container.makeDriveViewModel())
+    }
 
     var body: some Scene {
         WindowGroup {
-            TeleportView(viewModel: viewModel)
+            RootView(teleportViewModel: teleportViewModel, driveViewModel: driveViewModel)
         }
     }
 }

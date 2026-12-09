@@ -33,6 +33,38 @@
         }
       }
     },
+    "tab.drive" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drive"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conducir"
+          }
+        }
+      }
+    },
+    "tab.teleport" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teleport"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teletransporte"
+          }
+        }
+      }
+    },
     "teleport.backToReal" : {
       "localizations" : {
         "en" : {
