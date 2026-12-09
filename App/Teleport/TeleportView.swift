@@ -40,12 +40,11 @@ struct TeleportView: View {
             )
             .frame(maxHeight: .infinity)
 
-            TextField("teleport.latitude", text: $viewModel.latitude)
-                .textFieldStyle(.roundedBorder)
-                .keyboardType(.numbersAndPunctuation)
-            TextField("teleport.longitude", text: $viewModel.longitude)
-                .textFieldStyle(.roundedBorder)
-                .keyboardType(.numbersAndPunctuation)
+            if viewModel.chosen != nil {
+                LabeledContent("teleport.chosenSpot") {
+                    Text("\(viewModel.latitude), \(viewModel.longitude)")
+                }
+            }
 
             Button("teleport.setLocation") {
                 Task { await viewModel.submit() }
