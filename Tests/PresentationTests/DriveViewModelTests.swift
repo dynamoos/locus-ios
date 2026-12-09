@@ -44,56 +44,63 @@ struct DriveViewModelTests {
 
     // MARK: Points and taps
 
-    @Test func firstTapSetsTheStart() async throws {
+    @Test func firstTapSetsTheStart() throws {
         let viewModel = makeViewModel()
         let first = try point(-12.06, -77.03)
 
-        await viewModel.choose(latitude: -12.06, longitude: -77.03)
+        viewModel.choose(latitude: -12.06, longitude: -77.03)
 
         #expect(viewModel.start == first)
         #expect(viewModel.destination == nil)
     }
 
-    @Test func secondTapSetsTheDestination() async throws {
+    @Test func secondTapSetsTheDestination() throws {
         let viewModel = makeViewModel()
         let first = try point(-12.06, -77.03)
         let second = try point(-12.05, -77.02)
 
-        await viewModel.choose(latitude: -12.06, longitude: -77.03)
-        await viewModel.choose(latitude: -12.05, longitude: -77.02)
+        viewModel.choose(latitude: -12.06, longitude: -77.03)
+        viewModel.choose(latitude: -12.05, longitude: -77.02)
 
         #expect(viewModel.start == first)
         #expect(viewModel.destination == second)
     }
 
-    @Test func thirdTapStartsOver() async throws {
+    @Test func laterTapsReplaceTheDestinationAndKeepTheStart() throws {
         let viewModel = makeViewModel()
+        let first = try point(-12.06, -77.03)
         let third = try point(-11.42, -75.69)
 
-        await viewModel.choose(latitude: -12.06, longitude: -77.03)
-        await viewModel.choose(latitude: -12.05, longitude: -77.02)
-        await viewModel.choose(latitude: -11.42, longitude: -75.69)
+        viewModel.choose(latitude: -12.06, longitude: -77.03)
+        viewModel.choose(latitude: -12.05, longitude: -77.02)
+        viewModel.choose(latitude: -11.42, longitude: -75.69)
 
-        #expect(viewModel.start == third)
-        #expect(viewModel.destination == nil)
+        #expect(viewModel.start == first)
+        #expect(viewModel.destination == third)
     }
 
-    @Test func invalidTapIsIgnoredAndKeepsTheTurn() async throws {
+    @Test func invalidTapIsIgnored() throws {
         let viewModel = makeViewModel()
         let valid = try point(-12.06, -77.03)
+        let destination = try point(-12.05, -77.02)
 
-        await viewModel.choose(latitude: 500, longitude: 0)
+        viewModel.choose(latitude: 500, longitude: 0)
         #expect(viewModel.start == nil)
 
-        await viewModel.choose(latitude: -12.06, longitude: -77.03)
+        viewModel.choose(latitude: -12.06, longitude: -77.03)
+        viewModel.choose(latitude: 0, longitude: 999)
         #expect(viewModel.start == valid)
         #expect(viewModel.destination == nil)
+
+        viewModel.choose(latitude: -12.05, longitude: -77.02)
+        viewModel.choose(latitude: 500, longitude: 0)
+        #expect(viewModel.destination == destination)
     }
 
-    @Test func clearForgetsEverything() async {
+    @Test func clearForgetsEverything() {
         let viewModel = makeViewModel()
-        await viewModel.choose(latitude: -12.06, longitude: -77.03)
-        await viewModel.choose(latitude: -12.05, longitude: -77.02)
+        viewModel.choose(latitude: -12.06, longitude: -77.03)
+        viewModel.choose(latitude: -12.05, longitude: -77.02)
 
         viewModel.clear()
 
@@ -103,23 +110,26 @@ struct DriveViewModelTests {
 
     // MARK: Route
 
-    @Test func firstTapDoesNotSearch() async {
+    @Test func tapsDoNotSearchTheRoute() async {
         let fake = FakeRouteFinder()
         let viewModel = makeViewModel(finder: fake)
 
-        await viewModel.choose(latitude: -12.06, longitude: -77.03)
+        viewModel.choose(latitude: -12.06, longitude: -77.03)
+        viewModel.choose(latitude: -12.05, longitude: -77.02)
 
         #expect(await fake.requests.isEmpty)
         #expect(viewModel.route == nil)
+        #expect(viewModel.status == .idle)
     }
 
-    @Test func secondTapFindsTheRoute() async throws {
+    @Test func planRouteFindsTheRoute() async throws {
         let route = try makeRoute()
         let fake = FakeRouteFinder(result: route)
         let viewModel = makeViewModel(finder: fake)
+        viewModel.choose(latitude: -12.06, longitude: -77.03)
+        viewModel.choose(latitude: -12.05, longitude: -77.02)
 
-        await viewModel.choose(latitude: -12.06, longitude: -77.03)
-        await viewModel.choose(latitude: -12.05, longitude: -77.02)
+        await viewModel.planRoute()
 
         #expect(viewModel.route == route)
         #expect(viewModel.status == .idle)
@@ -129,11 +139,25 @@ struct DriveViewModelTests {
         #expect(requests.first?.destination == (try point(-12.05, -77.02)))
     }
 
+    @Test func planRouteWithoutBothPointsDoesNothing() async {
+        let fake = FakeRouteFinder()
+        let viewModel = makeViewModel(finder: fake)
+
+        await viewModel.planRoute()
+        viewModel.choose(latitude: -12.06, longitude: -77.03)
+        await viewModel.planRoute()
+
+        #expect(await fake.requests.isEmpty)
+        #expect(viewModel.route == nil)
+        #expect(viewModel.status == .idle)
+    }
+
     @Test func noRouteSetsRouteNotFoundAndKeepsThePoints() async throws {
         let viewModel = makeViewModel(finder: FakeRouteFinder(result: nil))
+        viewModel.choose(latitude: -12.06, longitude: -77.03)
+        viewModel.choose(latitude: -12.05, longitude: -77.02)
 
-        await viewModel.choose(latitude: -12.06, longitude: -77.03)
-        await viewModel.choose(latitude: -12.05, longitude: -77.02)
+        await viewModel.planRoute()
 
         #expect(viewModel.status == .failure(.routeNotFound))
         #expect(viewModel.route == nil)
@@ -143,29 +167,43 @@ struct DriveViewModelTests {
 
     @Test func finderFailureIsUnexpected() async {
         let viewModel = makeViewModel(finder: FailingFinder())
+        viewModel.choose(latitude: -12.06, longitude: -77.03)
+        viewModel.choose(latitude: -12.05, longitude: -77.02)
 
-        await viewModel.choose(latitude: -12.06, longitude: -77.03)
-        await viewModel.choose(latitude: -12.05, longitude: -77.02)
+        await viewModel.planRoute()
 
         #expect(viewModel.status == .failure(.unexpected))
         #expect(viewModel.route == nil)
     }
 
-    @Test func thirdTapDropsTheRoute() async throws {
+    @Test func changingTheDestinationDropsTheRoute() async throws {
         let viewModel = makeViewModel(finder: FakeRouteFinder(result: try makeRoute()))
-        await viewModel.choose(latitude: -12.06, longitude: -77.03)
-        await viewModel.choose(latitude: -12.05, longitude: -77.02)
+        viewModel.choose(latitude: -12.06, longitude: -77.03)
+        viewModel.choose(latitude: -12.05, longitude: -77.02)
+        await viewModel.planRoute()
 
-        await viewModel.choose(latitude: -11.42, longitude: -75.69)
+        viewModel.choose(latitude: -11.42, longitude: -75.69)
 
         #expect(viewModel.route == nil)
         #expect(viewModel.status == .idle)
     }
 
+    @Test func changingTheDestinationClearsAFailure() async {
+        let viewModel = makeViewModel(finder: FakeRouteFinder(result: nil))
+        viewModel.choose(latitude: -12.06, longitude: -77.03)
+        viewModel.choose(latitude: -12.05, longitude: -77.02)
+        await viewModel.planRoute()
+
+        viewModel.choose(latitude: -11.42, longitude: -75.69)
+
+        #expect(viewModel.status == .idle)
+    }
+
     @Test func clearDropsTheRoute() async throws {
         let viewModel = makeViewModel(finder: FakeRouteFinder(result: try makeRoute()))
-        await viewModel.choose(latitude: -12.06, longitude: -77.03)
-        await viewModel.choose(latitude: -12.05, longitude: -77.02)
+        viewModel.choose(latitude: -12.06, longitude: -77.03)
+        viewModel.choose(latitude: -12.05, longitude: -77.02)
+        await viewModel.planRoute()
 
         viewModel.clear()
 
@@ -176,23 +214,25 @@ struct DriveViewModelTests {
     @Test func staleAnswerIsDiscarded() async throws {
         let manual = ManualFinder()
         let viewModel = makeViewModel(finder: manual)
-        let newStart = try point(-11.42, -75.69)
-        await viewModel.choose(latitude: -12.06, longitude: -77.03)
+        let start = try point(-12.06, -77.03)
+        let newDestination = try point(-11.42, -75.69)
+        viewModel.choose(latitude: -12.06, longitude: -77.03)
+        viewModel.choose(latitude: -12.05, longitude: -77.02)
 
-        let secondTap = Task { await viewModel.choose(latitude: -12.05, longitude: -77.02) }
+        let planning = Task { await viewModel.planRoute() }
         for _ in 0..<1000 {
             if await manual.isWaiting { break }
             await Task.yield()
         }
         #expect(await manual.isWaiting)
 
-        await viewModel.choose(latitude: -11.42, longitude: -75.69)
+        viewModel.choose(latitude: -11.42, longitude: -75.69)
         await manual.answer(try makeRoute())
-        await secondTap.value
+        await planning.value
 
         #expect(viewModel.route == nil)
-        #expect(viewModel.start == newStart)
-        #expect(viewModel.destination == nil)
+        #expect(viewModel.start == start)
+        #expect(viewModel.destination == newDestination)
         #expect(viewModel.status == .idle)
     }
 
@@ -203,8 +243,9 @@ struct DriveViewModelTests {
         let route = try Route(points: [try point(0, 0), try point(1, 0)])
         let fake = FakeRouteFinder(result: route)
         let viewModel = makeViewModel(finder: fake)
-        await viewModel.choose(latitude: 0, longitude: 0)
-        await viewModel.choose(latitude: 1, longitude: 0)
+        viewModel.choose(latitude: 0, longitude: 0)
+        viewModel.choose(latitude: 1, longitude: 0)
+        await viewModel.planRoute()
         return (viewModel, fake)
     }
 

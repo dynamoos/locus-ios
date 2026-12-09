@@ -54,16 +54,12 @@ public final class DriveViewModel {
         self.findRoute = findRoute
     }
 
-    public func choose(latitude: Double, longitude: Double) async {
+    public func choose(latitude: Double, longitude: Double) {
         guard let point = try? Coordinates(latitude: latitude, longitude: longitude) else { return }
         if start == nil {
             start = point
-        } else if destination == nil {
-            destination = point
-            await loadRoute()
         } else {
-            start = point
-            destination = nil
+            destination = point
             route = nil
             status = .idle
         }
@@ -76,7 +72,7 @@ public final class DriveViewModel {
         status = .idle
     }
 
-    private func loadRoute() async {
+    public func planRoute() async {
         guard let start, let destination else { return }
         status = .loading
         do {
