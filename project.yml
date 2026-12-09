@@ -20,6 +20,15 @@ targets:
         product: Infrastructure
       - package: locus
         product: Presentation
+    info:
+      path: Config/Info.plist
+      properties:
+        NSBonjourServices:
+          - _remotepairing._tcp
+          - _remotepairing-pairable-host._tcp
+        UIBackgroundModes:
+          - audio
+          - location
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.agomez.locus
@@ -31,3 +40,8 @@ targets:
         SWIFT_EMIT_LOC_STRINGS: YES
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
         "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Locus talks to this iPhone's own developer service over the local network to pair and to set the location."
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Locus uses location in the background to keep running while a simulated location is set."
+        INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription: "Locus uses location in the background to keep running while a simulated location is set."
