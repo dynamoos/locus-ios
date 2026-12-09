@@ -38,8 +38,26 @@ struct DriveViewModelTests {
         try Route(points: [try point(-12.06, -77.03), try point(-12.05, -77.02)])
     }
 
-    private func makeViewModel(finder: any RouteFinder = FakeRouteFinder()) -> DriveViewModel {
-        DriveViewModel(findRoute: FindRouteHandler(finder: finder))
+    private struct FailingSearcher: PlaceSearcher {
+        struct Unreachable: Error {}
+
+        func search(_ query: String) async throws -> [Place] {
+            throw Unreachable()
+        }
+    }
+
+    private func makeViewModel(
+        finder: any RouteFinder = FakeRouteFinder(),
+        searcher: any PlaceSearcher = FakePlaceSearcher()
+    ) -> DriveViewModel {
+        DriveViewModel(
+            findRoute: FindRouteHandler(finder: finder),
+            searchPlace: SearchPlaceHandler(searcher: searcher)
+        )
+    }
+
+    private func makeLima() throws -> Place {
+        Place(name: "Lima", coordinates: try point(-12.06398, -77.0392))
     }
 
     // MARK: Points and taps
@@ -234,6 +252,83 @@ struct DriveViewModelTests {
         #expect(viewModel.start == start)
         #expect(viewModel.destination == newDestination)
         #expect(viewModel.status == .idle)
+    }
+
+    // MARK: Search
+
+    @Test func searchSetsTheStartWhenThereIsNone() async throws {
+        let lima = try makeLima()
+        let viewModel = makeViewModel(searcher: FakePlaceSearcher(results: [lima]))
+        viewModel.searchText = "lima"
+
+        await viewModel.search()
+
+        #expect(viewModel.start == lima.coordinates)
+        #expect(viewModel.destination == nil)
+        #expect(viewModel.status == .idle)
+    }
+
+    @Test func searchSetsTheDestinationWhenThereIsAStart() async throws {
+        let lima = try makeLima()
+        let viewModel = makeViewModel(searcher: FakePlaceSearcher(results: [lima]))
+        viewModel.choose(latitude: -11.42, longitude: -75.69)
+        viewModel.searchText = "lima"
+
+        await viewModel.search()
+
+        #expect(viewModel.start == (try point(-11.42, -75.69)))
+        #expect(viewModel.destination == lima.coordinates)
+        #expect(viewModel.status == .idle)
+    }
+
+    @Test func searchReplacesTheDestinationAndDropsTheRoute() async throws {
+        let lima = try makeLima()
+        let viewModel = makeViewModel(
+            finder: FakeRouteFinder(result: try makeRoute()),
+            searcher: FakePlaceSearcher(results: [lima])
+        )
+        viewModel.choose(latitude: -12.06, longitude: -77.03)
+        viewModel.choose(latitude: -12.05, longitude: -77.02)
+        await viewModel.planRoute()
+        viewModel.searchText = "lima"
+
+        await viewModel.search()
+
+        #expect(viewModel.start == (try point(-12.06, -77.03)))
+        #expect(viewModel.destination == lima.coordinates)
+        #expect(viewModel.route == nil)
+    }
+
+    @Test func searchSendsTheTypedQuery() async throws {
+        let fake = FakePlaceSearcher(results: [try makeLima()])
+        let viewModel = makeViewModel(searcher: fake)
+        viewModel.searchText = "lima"
+
+        await viewModel.search()
+
+        #expect(await fake.queries == ["lima"])
+    }
+
+    @Test func searchWithNoResultsKeepsThePointsAndFlagsIt() async throws {
+        let viewModel = makeViewModel()
+        viewModel.choose(latitude: -12.06, longitude: -77.03)
+        viewModel.choose(latitude: -12.05, longitude: -77.02)
+        viewModel.searchText = "nowhere"
+
+        await viewModel.search()
+
+        #expect(viewModel.status == .failure(.placeNotFound))
+        #expect(viewModel.start == (try point(-12.06, -77.03)))
+        #expect(viewModel.destination == (try point(-12.05, -77.02)))
+    }
+
+    @Test func searchFailureIsUnexpected() async {
+        let viewModel = makeViewModel(searcher: FailingSearcher())
+        viewModel.searchText = "lima"
+
+        await viewModel.search()
+
+        #expect(viewModel.status == .failure(.unexpected))
     }
 
     // MARK: Speed and time

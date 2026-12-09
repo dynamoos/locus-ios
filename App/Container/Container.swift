@@ -28,6 +28,6 @@ struct Container {
 
     @MainActor
     func makeDriveViewModel() -> DriveViewModel {
-        DriveViewModel(findRoute: findRoute)
+        DriveViewModel(findRoute: findRoute, searchPlace: searchPlace)
     }
 }

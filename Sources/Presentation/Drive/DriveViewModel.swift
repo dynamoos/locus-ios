@@ -14,6 +14,7 @@ public final class DriveViewModel {
 
     public enum Failure: Equatable {
         case routeNotFound
+        case placeNotFound
         case unexpected
     }
 
@@ -23,6 +24,7 @@ public final class DriveViewModel {
 
     public var speedOption: SpeedOption = .walking
     public var customSpeedText = ""
+    public var searchText = ""
     public private(set) var start: Coordinates?
     public private(set) var destination: Coordinates?
     public private(set) var route: Route?
@@ -49,9 +51,11 @@ public final class DriveViewModel {
     }
 
     private let findRoute: FindRouteHandler
+    private let searchPlace: SearchPlaceHandler
 
-    public init(findRoute: FindRouteHandler) {
+    public init(findRoute: FindRouteHandler, searchPlace: SearchPlaceHandler) {
         self.findRoute = findRoute
+        self.searchPlace = searchPlace
     }
 
     public func choose(latitude: Double, longitude: Double) {
@@ -70,6 +74,21 @@ public final class DriveViewModel {
         destination = nil
         route = nil
         status = .idle
+    }
+
+    public func search() async {
+        status = .loading
+        do {
+            let command = SearchPlaceCommand(query: searchText)
+            guard let place = try await searchPlace.execute(command) else {
+                status = .failure(.placeNotFound)
+                return
+            }
+            choose(latitude: place.coordinates.latitude, longitude: place.coordinates.longitude)
+            status = .idle
+        } catch {
+            status = .failure(.unexpected)
+        }
     }
 
     public func planRoute() async {
