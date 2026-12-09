@@ -30,3 +30,10 @@ targets:
         SWIFT_VERSION: "6.0"
         SWIFT_EMIT_LOC_STRINGS: YES
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+        HEADER_SEARCH_PATHS: $(SRCROOT)/Vendor/idevice/include
+        "LIBRARY_SEARCH_PATHS[sdk=iphoneos*]": $(SRCROOT)/Vendor/idevice/lib
+        "OTHER_LDFLAGS[sdk=iphoneos*]":
+          - -lidevice_ffi
+          - -liconv
+          - -framework
+          - CoreFoundation
