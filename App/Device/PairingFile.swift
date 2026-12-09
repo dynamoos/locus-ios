@@ -1,9 +1,11 @@
 import Foundation
 import IdeviceFFI
 
-/// Remote pairing record that lets this app open the iPhone's developer tunnel.
+/// Remote pairing record for the device's developer services.
 enum PairingFile {
-    /// Throws when idevice cannot read the bytes as a pairing record.
+    /// Checks that the bytes form a readable pairing record.
+    ///
+    /// - Throws: If idevice rejects the bytes.
     static func validate(_ data: Data) throws {
         var handle: OpaquePointer?
         let failure = data.withUnsafeBytes { raw in
