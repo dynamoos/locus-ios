@@ -14,7 +14,7 @@ enum PairingFile {
         if let failure {
             let message = failure.pointee.message.map { String(cString: $0) } ?? "Invalid pairing file"
             idevice_error_free(failure)
-            throw DeviceError(message: message)
+            throw IdeviceError(message: message)
         }
         rp_pairing_file_free(handle)
     }
