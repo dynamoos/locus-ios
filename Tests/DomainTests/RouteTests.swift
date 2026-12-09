@@ -53,4 +53,60 @@ struct RouteTests {
 
         #expect(abs(route.travelTime(at: slow) - 2 * route.travelTime(at: fast)) < 0.001)
     }
+
+    // MARK: - Position along the route
+
+    private func makeEquatorRoute() throws -> (route: Route, a: Coordinates, b: Coordinates, c: Coordinates) {
+        let a = try point(0, 0)
+        let b = try point(0, 1)
+        let c = try point(0, 3)
+        return (try Route(points: [a, b, c]), a, b, c)
+    }
+
+    private func isClose(_ lhs: Coordinates, _ rhs: Coordinates) -> Bool {
+        abs(lhs.latitude - rhs.latitude) < 1e-9 && abs(lhs.longitude - rhs.longitude) < 1e-9
+    }
+
+    @Test func startsAtTheFirstPoint() throws {
+        let (route, a, _, _) = try makeEquatorRoute()
+
+        #expect(route.position(afterTraveling: 0) == a)
+    }
+
+    @Test func negativeDistanceStaysAtTheFirstPoint() throws {
+        let (route, a, _, _) = try makeEquatorRoute()
+
+        #expect(route.position(afterTraveling: -50) == a)
+    }
+
+    @Test func reachingAJointGivesThatPoint() throws {
+        let (route, a, b, _) = try makeEquatorRoute()
+
+        #expect(isClose(route.position(afterTraveling: a.distance(to: b)), b))
+    }
+
+    @Test func insideALegMovesInAStraightLine() throws {
+        let (route, a, b, c) = try makeEquatorRoute()
+        let quarterOfSecondLeg = a.distance(to: b) + b.distance(to: c) / 4
+
+        let expected = try point(0, 1.5)
+
+        #expect(isClose(route.position(afterTraveling: quarterOfSecondLeg), expected))
+    }
+
+    @Test func pastTheEndStaysAtTheLastPoint() throws {
+        let (route, _, _, c) = try makeEquatorRoute()
+
+        #expect(route.position(afterTraveling: route.distanceInMeters + 1_000) == c)
+    }
+
+    @Test func movesAlongLatitudeToo() throws {
+        let south = try point(0, 0)
+        let north = try point(2, 0)
+        let route = try Route(points: [south, north])
+
+        let halfway = route.position(afterTraveling: south.distance(to: north) / 2)
+
+        #expect(isClose(halfway, try point(1, 0)))
+    }
 }
