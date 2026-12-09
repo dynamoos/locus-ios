@@ -2,7 +2,8 @@ import Foundation
 import IdeviceFFI
 
 /// Remote pairing record for the device's developer services.
-final class PairingFile {
+// Each instance is used by one task at a time and never shared afterwards.
+final class PairingFile: @unchecked Sendable {
     let handle: OpaquePointer
 
     /// Reads a pairing record from its bytes.

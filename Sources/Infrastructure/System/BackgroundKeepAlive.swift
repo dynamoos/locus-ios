@@ -15,7 +15,7 @@ public final class BackgroundKeepAlive {
     private var reasons: Set<Reason> = []
     #if os(iOS)
     private let locationManager = CLLocationManager()
-    private var audioEngine: AVAudioEngine?
+    private let silence = SilentAudio()
     private var interruptionObserver: (any NSObjectProtocol)?
     #endif
 
@@ -39,12 +39,12 @@ public final class BackgroundKeepAlive {
 
     private func start() {
         #if os(iOS)
-        audioEngine = Self.playSilence()
+        silence.start()
         // A phone call stops the audio engine; it is restarted once the call ends.
         interruptionObserver = NotificationCenter.default.addObserver(
-            forName: AVAudioSession.interruptionNotification, object: nil, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.restartSilence() }
+            forName: AVAudioSession.interruptionNotification, object: nil, queue: nil
+        ) { [silence] _ in
+            silence.restartIfStopped()
         }
         if locationManager.authorizationStatus == .notDetermined {
             locationManager.requestWhenInUseAuthorization()
@@ -61,21 +61,40 @@ public final class BackgroundKeepAlive {
         locationManager.allowsBackgroundLocationUpdates = false
         interruptionObserver.map(NotificationCenter.default.removeObserver)
         interruptionObserver = nil
-        audioEngine?.stop()
-        audioEngine = nil
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        silence.stop()
         #endif
     }
+}
 
-    #if os(iOS)
-    private func restartSilence() {
-        guard !reasons.isEmpty, audioEngine?.isRunning != true else { return }
-        audioEngine?.stop()
-        audioEngine = Self.playSilence()
+#if os(iOS)
+/// Silent audio loop that keeps the audio background mode active without being heard.
+// Audio session calls can block, so all of them run on a private queue instead of the main thread.
+// The engine is only touched on that queue.
+private final class SilentAudio: @unchecked Sendable {
+    private let queue = DispatchQueue(label: "locus.silent-audio", qos: .utility)
+    private var engine: AVAudioEngine?
+
+    func start() {
+        queue.async { self.engine = Self.play() }
     }
 
-    // A looping silent buffer keeps the audio background mode active without being heard.
-    private static func playSilence() -> AVAudioEngine? {
+    func stop() {
+        queue.async {
+            self.engine?.stop()
+            self.engine = nil
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
+    }
+
+    func restartIfStopped() {
+        queue.async {
+            guard let engine = self.engine, !engine.isRunning else { return }
+            engine.stop()
+            self.engine = Self.play()
+        }
+    }
+
+    private static func play() -> AVAudioEngine? {
         let session = AVAudioSession.sharedInstance()
         do {
             try session.setCategory(.playback, options: [.mixWithOthers])
@@ -101,5 +120,5 @@ public final class BackgroundKeepAlive {
         player.play()
         return engine
     }
-    #endif
 }
+#endif

@@ -2,7 +2,8 @@ import Foundation
 import IdeviceFFI
 
 /// Open connection to the device's simulated location service.
-final class DeviceSession {
+// Only used on the location controller's serial queue, one call at a time.
+final class DeviceSession: @unchecked Sendable {
     private var adapter: OpaquePointer?
     private var handshake: OpaquePointer?
     private var server: OpaquePointer?
