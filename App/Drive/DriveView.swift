@@ -50,15 +50,6 @@ struct DriveView: View {
                     }
                 }
             }
-            VStack(spacing: 4) {
-                if let start = viewModel.start {
-                    LabeledContent("drive.start") { Text(coordinatesText(start)) }
-                }
-                if let destination = viewModel.destination {
-                    LabeledContent("drive.destination") { Text(coordinatesText(destination)) }
-                }
-            }
-            .padding(.horizontal)
             Picker("drive.speed", selection: $viewModel.speedOption) {
                 ForEach(DriveViewModel.SpeedOption.allCases, id: \.self) { option in
                     Image(systemName: icon(for: option))
@@ -78,6 +69,15 @@ struct DriveView: View {
                 Text(String(format: "%g km/h", speed.kilometersPerHour))
                     .foregroundStyle(.secondary)
             }
+            VStack(spacing: 4) {
+                if let start = viewModel.start {
+                    LabeledContent("drive.start") { Text(coordinatesText(start)) }
+                }
+                if let destination = viewModel.destination {
+                    LabeledContent("drive.destination") { Text(coordinatesText(destination)) }
+                }
+            }
+            .padding(.horizontal)
             if let errorText {
                 Text(errorText)
                     .foregroundStyle(.red)
