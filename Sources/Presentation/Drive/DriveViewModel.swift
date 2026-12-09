@@ -1,5 +1,6 @@
 import Application
 import Domain
+import Foundation
 import Observation
 
 /// State and actions of the drive screen.
@@ -16,10 +17,36 @@ public final class DriveViewModel {
         case unexpected
     }
 
+    public enum SpeedOption: CaseIterable, Equatable, Sendable {
+        case walking, cycling, driving, custom
+    }
+
+    public var speedOption: SpeedOption = .walking
+    public var customSpeedText = ""
     public private(set) var start: Coordinates?
     public private(set) var destination: Coordinates?
     public private(set) var route: Route?
     public private(set) var status: Status = .idle
+
+    public var speed: Speed? {
+        switch speedOption {
+        case .walking: return Speed.walking
+        case .cycling: return Speed.cycling
+        case .driving: return Speed.driving
+        case .custom:
+            guard let value = Double(customSpeedText) else { return nil }
+            return try? Speed(kilometersPerHour: value)
+        }
+    }
+
+    public var distanceInMeters: Double? {
+        route?.distanceInMeters
+    }
+
+    public var travelTime: TimeInterval? {
+        guard let route, let speed else { return nil }
+        return route.travelTime(at: speed)
+    }
 
     private let findRoute: FindRouteHandler
 

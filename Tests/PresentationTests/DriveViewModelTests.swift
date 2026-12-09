@@ -195,4 +195,92 @@ struct DriveViewModelTests {
         #expect(viewModel.destination == nil)
         #expect(viewModel.status == .idle)
     }
+
+    // MARK: Speed and time
+
+    /// View model that already holds a one-degree route (about 111,195 m).
+    private func makeViewModelWithRoute() async throws -> (DriveViewModel, FakeRouteFinder) {
+        let route = try Route(points: [try point(0, 0), try point(1, 0)])
+        let fake = FakeRouteFinder(result: route)
+        let viewModel = makeViewModel(finder: fake)
+        await viewModel.choose(latitude: 0, longitude: 0)
+        await viewModel.choose(latitude: 1, longitude: 0)
+        return (viewModel, fake)
+    }
+
+    @Test func defaultSpeedIsWalking() {
+        let viewModel = makeViewModel()
+
+        #expect(viewModel.speedOption == .walking)
+        #expect(viewModel.speed == Speed.walking)
+    }
+
+    @Test func presetsMapToTheirSpeeds() {
+        let viewModel = makeViewModel()
+
+        viewModel.speedOption = .cycling
+        #expect(viewModel.speed == Speed.cycling)
+
+        viewModel.speedOption = .driving
+        #expect(viewModel.speed == Speed.driving)
+    }
+
+    @Test func customUsesTheTypedValue() throws {
+        let viewModel = makeViewModel()
+        let twelve = try Speed(kilometersPerHour: 12)
+
+        viewModel.speedOption = .custom
+        viewModel.customSpeedText = "12"
+
+        #expect(viewModel.speed == twelve)
+    }
+
+    @Test(arguments: ["", "abc", "0", "-3"])
+    func invalidCustomTextHasNoSpeed(text: String) {
+        let viewModel = makeViewModel()
+
+        viewModel.speedOption = .custom
+        viewModel.customSpeedText = text
+
+        #expect(viewModel.speed == nil)
+    }
+
+    @Test func noRouteMeansNoDistanceNorTime() {
+        let viewModel = makeViewModel()
+
+        #expect(viewModel.distanceInMeters == nil)
+        #expect(viewModel.travelTime == nil)
+    }
+
+    @Test func travelTimeUsesTheRouteAndTheSpeed() async throws {
+        let (viewModel, _) = try await makeViewModelWithRoute()
+
+        viewModel.speedOption = .custom
+        viewModel.customSpeedText = "36"
+
+        #expect(abs((viewModel.distanceInMeters ?? 0) - 111_195) < 10)
+        #expect(abs((viewModel.travelTime ?? 0) - 11_119.5) < 1)
+    }
+
+    @Test func invalidSpeedKeepsTheDistanceButHasNoTime() async throws {
+        let (viewModel, _) = try await makeViewModelWithRoute()
+
+        viewModel.speedOption = .custom
+        viewModel.customSpeedText = "abc"
+
+        #expect(viewModel.distanceInMeters != nil)
+        #expect(viewModel.travelTime == nil)
+    }
+
+    @Test func changingTheSpeedRecalculatesWithoutSearchingAgain() async throws {
+        let (viewModel, fake) = try await makeViewModelWithRoute()
+
+        viewModel.speedOption = .walking
+        let walkingTime = try #require(viewModel.travelTime)
+        viewModel.speedOption = .driving
+        let drivingTime = try #require(viewModel.travelTime)
+
+        #expect(abs(walkingTime - 8 * drivingTime) < 0.001)
+        #expect(await fake.requests.count == 1)
+    }
 }
