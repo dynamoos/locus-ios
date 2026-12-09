@@ -28,23 +28,27 @@ struct TeleportViewModelTests {
     }
 
     private func makeViewModel(
-        searcher: any PlaceSearcher = FakePlaceSearcher()
+        searcher: any PlaceSearcher = FakePlaceSearcher(),
+        store: FakeSimulationStore = FakeSimulationStore()
     ) -> (TeleportViewModel, FakeLocationController) {
         let fake = FakeLocationController()
         let viewModel = TeleportViewModel(
-            setLocation: SetLocationHandler(controller: fake),
-            clearLocation: ClearLocationHandler(controller: fake),
-            searchPlace: SearchPlaceHandler(searcher: searcher)
+            setLocation: SetLocationHandler(controller: fake, store: store),
+            clearLocation: ClearLocationHandler(controller: fake, store: store),
+            searchPlace: SearchPlaceHandler(searcher: searcher),
+            getSimulatedLocation: GetSimulatedLocationHandler(store: store)
         )
         return (viewModel, fake)
     }
 
     private func makeViewModel(failingWith error: LocationControllerError) -> TeleportViewModel {
         let controller = FailingController(error: error)
+        let store = FakeSimulationStore()
         return TeleportViewModel(
-            setLocation: SetLocationHandler(controller: controller),
-            clearLocation: ClearLocationHandler(controller: controller),
-            searchPlace: SearchPlaceHandler(searcher: FakePlaceSearcher())
+            setLocation: SetLocationHandler(controller: controller, store: store),
+            clearLocation: ClearLocationHandler(controller: controller, store: store),
+            searchPlace: SearchPlaceHandler(searcher: FakePlaceSearcher()),
+            getSimulatedLocation: GetSimulatedLocationHandler(store: store)
         )
     }
 
@@ -216,5 +220,86 @@ struct TeleportViewModelTests {
         await viewModel.clear()
 
         #expect(viewModel.status == .failure(failure))
+    }
+
+    @Test func remembersTheSimulatedPointAfterSetting() async {
+        let (viewModel, _) = makeViewModel()
+        viewModel.choose(latitude: -12.06398, longitude: -77.0392)
+
+        await viewModel.submit()
+
+        #expect(viewModel.simulated == viewModel.chosen)
+    }
+
+    @Test func choosingAnotherPointKeepsTheSimulatedOne() async {
+        let (viewModel, _) = makeViewModel()
+        viewModel.choose(latitude: -12.06398, longitude: -77.0392)
+        await viewModel.submit()
+        let simulated = viewModel.simulated
+
+        viewModel.choose(latitude: 40.4168, longitude: -3.7038)
+
+        #expect(viewModel.simulated == simulated)
+    }
+
+    @Test func clearingForgetsTheSimulatedPoint() async {
+        let (viewModel, _) = makeViewModel()
+        viewModel.choose(latitude: -12.06398, longitude: -77.0392)
+        await viewModel.submit()
+
+        await viewModel.clear()
+
+        #expect(viewModel.simulated == nil)
+    }
+
+    @Test func failingToSetKeepsThePreviousSimulatedPoint() async {
+        let viewModel = makeViewModel(failingWith: .unreachable)
+        viewModel.choose(latitude: -12.06398, longitude: -77.0392)
+
+        await viewModel.submit()
+
+        #expect(viewModel.simulated == nil)
+    }
+
+    @Test func searchNamesTheChosenPlace() async throws {
+        let lima = Place(name: "Lima", coordinates: try Coordinates(latitude: -12.06398, longitude: -77.0392))
+        let (viewModel, _) = makeViewModel(searcher: FakePlaceSearcher(results: [lima]))
+        viewModel.searchText = "lima"
+
+        await viewModel.search()
+
+        #expect(viewModel.placeName == "Lima")
+    }
+
+    @Test func choosingOnTheMapForgetsTheSearchedName() async throws {
+        let lima = Place(name: "Lima", coordinates: try Coordinates(latitude: -12.06398, longitude: -77.0392))
+        let (viewModel, _) = makeViewModel(searcher: FakePlaceSearcher(results: [lima]))
+        viewModel.searchText = "lima"
+        await viewModel.search()
+
+        viewModel.choose(latitude: 40.4168, longitude: -3.7038)
+
+        #expect(viewModel.placeName == nil)
+    }
+
+    @Test func dismissingHidesTheStatus() async {
+        let (viewModel, _) = makeViewModel()
+        viewModel.choose(latitude: -12.06398, longitude: -77.0392)
+        await viewModel.submit()
+
+        viewModel.dismissStatus()
+
+        #expect(viewModel.status == .idle)
+    }
+
+    @Test func restoresThePointSimulatedBeforeReopening() async throws {
+        let store = FakeSimulationStore()
+        let lima = try Coordinates(latitude: -12.06398, longitude: -77.0392)
+        await store.save(lima)
+        let (viewModel, _) = makeViewModel(store: store)
+
+        await viewModel.restore()
+
+        #expect(viewModel.simulated == lima)
     }
 }
