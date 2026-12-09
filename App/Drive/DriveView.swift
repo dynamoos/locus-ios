@@ -69,6 +69,10 @@ struct DriveView: View {
                 Text(String(format: "%g km/h", speed.kilometersPerHour))
                     .foregroundStyle(.secondary)
             }
+            if let summary = routeSummary {
+                Text(summary)
+                    .font(.headline)
+            }
             VStack(spacing: 4) {
                 if let start = viewModel.start {
                     LabeledContent("drive.start") { Text(coordinatesText(start)) }
@@ -115,6 +119,29 @@ struct DriveView: View {
             ))
         }
         return result
+    }
+
+    private var routeSummary: String? {
+        guard let meters = viewModel.distanceInMeters,
+              let seconds = viewModel.travelTime else { return nil }
+        return "\(distanceText(meters)) · \(timeText(seconds))"
+    }
+
+    private func distanceText(_ meters: Double) -> String {
+        let measurement = meters >= 1000
+            ? Measurement(value: meters / 1000, unit: UnitLength.kilometers)
+            : Measurement(value: meters, unit: UnitLength.meters)
+        return measurement.formatted(
+            .measurement(
+                width: .abbreviated,
+                usage: .asProvided,
+                numberFormatStyle: .number.precision(.fractionLength(0...1))
+            )
+        )
+    }
+
+    private func timeText(_ seconds: TimeInterval) -> String {
+        Duration.seconds(seconds).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
     }
 
     private func title(for option: DriveViewModel.SpeedOption) -> LocalizedStringKey {
