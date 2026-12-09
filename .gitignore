@@ -6,3 +6,7 @@ xcuserdata/
 *.xcuserstate
 .DS_Store
 *.xcodeproj
+
+# Built by scripts/build-idevice.sh
+Vendor/idevice/
+Vendor/.idevice-src/
