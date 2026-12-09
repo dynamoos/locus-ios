@@ -20,8 +20,6 @@ targets:
         product: Infrastructure
       - package: locus
         product: Presentation
-      - framework: Vendor/IdeviceFFI.xcframework
-        embed: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.agomez.locus

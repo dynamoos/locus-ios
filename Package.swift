@@ -25,7 +25,11 @@ let package = Package(
         ),
         .target(
             name: "Infrastructure",
-            dependencies: ["Application", "Domain"]
+            dependencies: ["Application", "Domain", "IdeviceFFI"]
+        ),
+        .binaryTarget(
+            name: "IdeviceFFI",
+            path: "Vendor/IdeviceFFI.xcframework"
         ),
         .target(
             name: "Presentation",

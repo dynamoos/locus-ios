@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the idevice C library for iPhone and simulator into Vendor/IdeviceFFI.xcframework.
+# Builds the idevice C library for iPhone, simulator and Mac into Vendor/IdeviceFFI.xcframework.
 set -euo pipefail
 
 IDEVICE_COMMIT="49e95846aede47a819177fcd51fcfbf92f1087a1"
@@ -19,8 +19,9 @@ fi
 git -C "$SOURCE" fetch --quiet origin
 git -C "$SOURCE" checkout --quiet "$IDEVICE_COMMIT"
 
-# Without this, Rust targets iOS 10 and the crypto code fails to link.
+# Without these, Rust targets old OS versions and the crypto code fails to link.
 export IPHONEOS_DEPLOYMENT_TARGET=17.0
+export MACOSX_DEPLOYMENT_TARGET=14.0
 
 # Compiles idevice for one target, using the matching Apple SDK.
 build() {
@@ -31,6 +32,7 @@ build() {
 }
 build aarch64-apple-ios iphoneos
 build aarch64-apple-ios-sim iphonesimulator
+build aarch64-apple-darwin macosx
 
 # The module map lets Swift `import IdeviceFFI` and links its system dependencies.
 HEADERS="$SOURCE/xcframework-headers"
@@ -49,6 +51,7 @@ MAP
 xcodebuild -create-xcframework \
   -library "$SOURCE/target/aarch64-apple-ios/release/libidevice_ffi.a" -headers "$HEADERS" \
   -library "$SOURCE/target/aarch64-apple-ios-sim/release/libidevice_ffi.a" -headers "$HEADERS" \
+  -library "$SOURCE/target/aarch64-apple-darwin/release/libidevice_ffi.a" -headers "$HEADERS" \
   -output "$OUTPUT"
 
 echo "idevice ready in $OUTPUT"
