@@ -23,7 +23,7 @@ public final class DriveViewModel {
     }
 
     public var speedOption: SpeedOption = .walking
-    public var customSpeedText = ""
+    public var customSpeed = 30.0
     public var searchText = ""
     public private(set) var start: Coordinates?
     public private(set) var destination: Coordinates?
@@ -36,8 +36,7 @@ public final class DriveViewModel {
         case .cycling: return Speed.cycling
         case .driving: return Speed.driving
         case .custom:
-            guard let value = Double(customSpeedText) else { return nil }
-            return try? Speed(kilometersPerHour: value)
+            return try? Speed(kilometersPerHour: customSpeed)
         }
     }
 

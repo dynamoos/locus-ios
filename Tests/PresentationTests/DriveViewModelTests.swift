@@ -361,22 +361,32 @@ struct DriveViewModelTests {
         #expect(viewModel.speed == Speed.driving)
     }
 
-    @Test func customUsesTheTypedValue() throws {
+    @Test func defaultCustomSpeedIsThirty() throws {
+        let viewModel = makeViewModel()
+        let thirty = try Speed(kilometersPerHour: 30)
+
+        viewModel.speedOption = .custom
+
+        #expect(viewModel.customSpeed == 30)
+        #expect(viewModel.speed == thirty)
+    }
+
+    @Test func customUsesTheSliderValue() throws {
         let viewModel = makeViewModel()
         let twelve = try Speed(kilometersPerHour: 12)
 
         viewModel.speedOption = .custom
-        viewModel.customSpeedText = "12"
+        viewModel.customSpeed = 12
 
         #expect(viewModel.speed == twelve)
     }
 
-    @Test(arguments: ["", "abc", "0", "-3"])
-    func invalidCustomTextHasNoSpeed(text: String) {
+    @Test(arguments: [0, -3, Double.nan, Double.infinity])
+    func invalidCustomSpeedHasNoSpeed(value: Double) {
         let viewModel = makeViewModel()
 
         viewModel.speedOption = .custom
-        viewModel.customSpeedText = text
+        viewModel.customSpeed = value
 
         #expect(viewModel.speed == nil)
     }
@@ -392,7 +402,7 @@ struct DriveViewModelTests {
         let (viewModel, _) = try await makeViewModelWithRoute()
 
         viewModel.speedOption = .custom
-        viewModel.customSpeedText = "36"
+        viewModel.customSpeed = 36
 
         #expect(abs((viewModel.distanceInMeters ?? 0) - 111_195) < 10)
         #expect(abs((viewModel.travelTime ?? 0) - 11_119.5) < 1)
@@ -402,7 +412,7 @@ struct DriveViewModelTests {
         let (viewModel, _) = try await makeViewModelWithRoute()
 
         viewModel.speedOption = .custom
-        viewModel.customSpeedText = "abc"
+        viewModel.customSpeed = 0
 
         #expect(viewModel.distanceInMeters != nil)
         #expect(viewModel.travelTime == nil)
