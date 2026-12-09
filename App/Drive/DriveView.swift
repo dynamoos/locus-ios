@@ -34,6 +34,16 @@ struct DriveView: View {
                     viewModel.choose(latitude: latitude, longitude: longitude)
                 }
             )
+            .overlay {
+                if viewModel.status == .loading {
+                    ZStack {
+                        Color.black.opacity(0.25)
+                        ProgressView("drive.loading")
+                            .padding()
+                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                    }
+                }
+            }
             VStack(spacing: 4) {
                 if let start = viewModel.start {
                     LabeledContent("drive.start") { Text(coordinatesText(start)) }
@@ -43,6 +53,10 @@ struct DriveView: View {
                 }
             }
             .padding(.horizontal)
+            if let errorText {
+                Text(errorText)
+                    .foregroundStyle(.red)
+            }
             HStack {
                 Button("drive.clear") {
                     viewModel.clear()
@@ -76,6 +90,15 @@ struct DriveView: View {
             ))
         }
         return result
+    }
+
+    private var errorText: LocalizedStringKey? {
+        switch viewModel.status {
+        case .failure(.routeNotFound): "drive.error.routeNotFound"
+        case .failure(.placeNotFound): "drive.error.placeNotFound"
+        case .failure(.unexpected): "drive.error.unexpected"
+        case .idle, .loading: nil
+        }
     }
 
     private func coordinatesText(_ point: Coordinates) -> String {
