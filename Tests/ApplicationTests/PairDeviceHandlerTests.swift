@@ -5,6 +5,8 @@ import os
 
 struct PairDeviceHandlerTests {
     private struct StubPairer: DevicePairer {
+        func isPaired() async -> Bool { true }
+
         func pair(onProgress: @escaping @Sendable (PairingProgress) -> Void) async throws {
             onProgress(.advertised(hostName: "Locus-AB12"))
             onProgress(.code("482913"))

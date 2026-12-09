@@ -10,6 +10,10 @@ public struct KeepAliveDevicePairer: DevicePairer {
         self.keepAlive = keepAlive
     }
 
+    public func isPaired() async -> Bool {
+        await base.isPaired()
+    }
+
     public func pair(onProgress: @escaping @Sendable (PairingProgress) -> Void) async throws {
         await keepAlive.begin(.pairing)
         do {

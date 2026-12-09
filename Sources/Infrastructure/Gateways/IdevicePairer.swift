@@ -9,6 +9,10 @@ public struct IdevicePairer: DevicePairer {
         self.pairingFile = pairingFile
     }
 
+    public func isPaired() async -> Bool {
+        FileManager.default.fileExists(atPath: pairingFile.path)
+    }
+
     public func pair(onProgress: @escaping @Sendable (PairingProgress) -> Void) async throws {
         let session: PairingSession
         do {
@@ -33,7 +37,7 @@ public struct IdevicePairer: DevicePairer {
         try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
                 // The handshake blocks for as long as the user takes, so it gets its own thread.
-                Thread {
+                let thread = Thread {
                     do {
                         let pairing = try session.complete { onProgress(.code($0)) }
                         try FileManager.default.createDirectory(
@@ -46,7 +50,9 @@ public struct IdevicePairer: DevicePairer {
                     } catch {
                         continuation.resume(throwing: DevicePairingError.failed)
                     }
-                }.start()
+                }
+                thread.qualityOfService = .utility
+                thread.start()
             }
         } onCancel: {
             session.cancel()

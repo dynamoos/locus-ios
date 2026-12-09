@@ -10,6 +10,9 @@ struct SetupViewModelTests {
         var steps: [PairingProgress] = []
         var failure: (any Error)?
         var waitsUntilCancelled = false
+        var paired = false
+
+        func isPaired() async -> Bool { paired }
 
         func pair(onProgress: @escaping @Sendable (PairingProgress) -> Void) async throws {
             steps.forEach(onProgress)
@@ -21,13 +24,15 @@ struct SetupViewModelTests {
     private struct LatePairer: DevicePairer {
         let saved: OSAllocatedUnfairLock<(@Sendable (PairingProgress) -> Void)?>
 
+        func isPaired() async -> Bool { false }
+
         func pair(onProgress: @escaping @Sendable (PairingProgress) -> Void) async throws {
             saved.withLock { $0 = onProgress }
         }
     }
 
     private func makeViewModel(_ pairer: StubPairer) -> SetupViewModel {
-        SetupViewModel(pairDevice: PairDeviceHandler(pairer: pairer))
+        SetupViewModel(pairDevice: PairDeviceHandler(pairer: pairer), checkPairing: CheckPairingHandler(pairer: pairer))
     }
 
     // Progress hops to the main actor, so give it a chance to arrive.
@@ -71,7 +76,8 @@ struct SetupViewModelTests {
 
     @Test func ignoresProgressThatArrivesAfterPairing() async {
         let saved = OSAllocatedUnfairLock<(@Sendable (PairingProgress) -> Void)?>(initialState: nil)
-        let viewModel = SetupViewModel(pairDevice: PairDeviceHandler(pairer: LatePairer(saved: saved)))
+        let pairer = LatePairer(saved: saved)
+        let viewModel = SetupViewModel(pairDevice: PairDeviceHandler(pairer: pairer), checkPairing: CheckPairingHandler(pairer: pairer))
         await viewModel.pair()
 
         saved.withLock { $0 }?(.code("482913"))
@@ -86,5 +92,34 @@ struct SetupViewModelTests {
         await viewModel.pair()
 
         #expect(viewModel.status == .failed)
+    }
+
+    @Test func showsPairedWhenAPairingIsAlreadySaved() async {
+        let viewModel = makeViewModel(StubPairer(paired: true))
+
+        await viewModel.refresh()
+
+        #expect(viewModel.status == .paired)
+    }
+
+    @Test func staysIdleWhenNothingIsPaired() async {
+        let viewModel = makeViewModel(StubPairer(paired: false))
+
+        await viewModel.refresh()
+
+        #expect(viewModel.status == .idle)
+    }
+
+    @Test func refreshDoesNotInterruptAPairingInProgress() async {
+        let viewModel = makeViewModel(StubPairer(
+            steps: [.advertised(hostName: "Locus-AB12")], waitsUntilCancelled: true, paired: true
+        ))
+        viewModel.start()
+        await settle()
+
+        await viewModel.refresh()
+
+        #expect(viewModel.status == .waiting(hostName: "Locus-AB12"))
+        viewModel.cancel()
     }
 }

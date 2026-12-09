@@ -18,10 +18,20 @@ public final class SetupViewModel {
     public private(set) var status: Status = .idle
 
     private let pairDevice: PairDeviceHandler
+    private let checkPairing: CheckPairingHandler
     private var pairing: Task<Void, Never>?
 
-    public init(pairDevice: PairDeviceHandler) {
+    public init(pairDevice: PairDeviceHandler, checkPairing: CheckPairingHandler) {
         self.pairDevice = pairDevice
+        self.checkPairing = checkPairing
+    }
+
+    public func refresh() async {
+        let isPaired = await checkPairing.execute()
+        // A pairing may have started while the check was running.
+        if isPaired, pairing == nil, status == .idle {
+            status = .paired
+        }
     }
 
     public func start() {
