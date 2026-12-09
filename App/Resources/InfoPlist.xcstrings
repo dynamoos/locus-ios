@@ -1,8 +1,20 @@
 {
   "sourceLanguage" : "en",
-  "version" : "1.0",
   "strings" : {
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Locus"
+          }
+        }
+      }
+    },
     "NSLocalNetworkUsageDescription" : {
+      "comment" : "Privacy - Local Network Usage Description",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -18,7 +30,8 @@
         }
       }
     },
-    "NSLocationWhenInUseUsageDescription" : {
+    "NSLocationAlwaysAndWhenInUseUsageDescription" : {
+      "comment" : "Privacy - Location Always and When In Use Usage Description",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -34,7 +47,8 @@
         }
       }
     },
-    "NSLocationAlwaysAndWhenInUseUsageDescription" : {
+    "NSLocationWhenInUseUsageDescription" : {
+      "comment" : "Privacy - Location When In Use Usage Description",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -50,5 +64,6 @@
         }
       }
     }
-  }
+  },
+  "version" : "1.0"
 }

@@ -7,14 +7,10 @@ struct RootView: View {
     @State private var showsSetup = false
 
     var body: some View {
-        NavigationStack {
-            TeleportView(viewModel: teleportViewModel)
-                .toolbar {
-                    Button("root.setup", systemImage: "gearshape") { showsSetup = true }
-                }
-        }
-        .sheet(isPresented: $showsSetup) {
-            SetupView(viewModel: setupViewModel)
-        }
+        TeleportView(viewModel: teleportViewModel, onOpenSetup: { showsSetup = true })
+            .sheet(isPresented: $showsSetup) {
+                SetupView(viewModel: setupViewModel)
+            }
+            .tint(Theme.violet)
     }
 }
