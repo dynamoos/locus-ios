@@ -20,8 +20,7 @@ public struct Route: Equatable, Sendable {
     }
 
     public func travelTime(at speed: Speed) -> TimeInterval {
-        let metersPerSecond = speed.kilometersPerHour / 3.6
-        return distanceInMeters / metersPerSecond
+        distanceInMeters / speed.metersPerSecond
     }
 
     /// Point reached after traveling a distance in meters, clamped to the route ends (straight line within each leg).

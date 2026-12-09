@@ -25,7 +25,6 @@ public struct Trip: Equatable, Sendable {
 
     public mutating func advance(seconds: TimeInterval, at speed: Speed) {
         guard seconds > 0 else { return }
-        let metersPerSecond = speed.kilometersPerHour / 3.6
-        traveledMeters = min(traveledMeters + metersPerSecond * seconds, route.distanceInMeters)
+        traveledMeters = min(traveledMeters + speed.metersPerSecond * seconds, route.distanceInMeters)
     }
 }

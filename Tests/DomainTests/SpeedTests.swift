@@ -27,4 +27,10 @@ struct SpeedTests {
         #expect(Speed.cycling.kilometersPerHour == 15)
         #expect(Speed.driving.kilometersPerHour == 40)
     }
+
+    @Test func convertsToMetersPerSecond() throws {
+        let speed = try Speed(kilometersPerHour: 36)
+
+        #expect(abs(speed.metersPerSecond - 10) < 1e-9)
+    }
 }

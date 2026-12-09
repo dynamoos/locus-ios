@@ -9,6 +9,10 @@ public struct Speed: Equatable, Sendable {
         self.kilometersPerHour = kilometersPerHour
     }
 
+    public var metersPerSecond: Double {
+        kilometersPerHour / 3.6
+    }
+
     public static let walking = Speed(validated: 5)
     public static let cycling = Speed(validated: 15)
     public static let driving = Speed(validated: 40)
