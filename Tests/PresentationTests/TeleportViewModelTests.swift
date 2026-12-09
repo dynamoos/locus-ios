@@ -20,6 +20,13 @@ struct TeleportViewModelTests {
         }
     }
 
+    private struct FailingController: LocationController {
+        let error: LocationControllerError
+
+        func set(_ coordinates: Coordinates) async throws { throw error }
+        func clear() async throws { throw error }
+    }
+
     private func makeViewModel(
         searcher: any PlaceSearcher = FakePlaceSearcher()
     ) -> (TeleportViewModel, FakeLocationController) {
@@ -30,6 +37,15 @@ struct TeleportViewModelTests {
             searchPlace: SearchPlaceHandler(searcher: searcher)
         )
         return (viewModel, fake)
+    }
+
+    private func makeViewModel(failingWith error: LocationControllerError) -> TeleportViewModel {
+        let controller = FailingController(error: error)
+        return TeleportViewModel(
+            setLocation: SetLocationHandler(controller: controller),
+            clearLocation: ClearLocationHandler(controller: controller),
+            searchPlace: SearchPlaceHandler(searcher: FakePlaceSearcher())
+        )
     }
 
     @Test func rejectsTextThatIsNotANumber() async {
@@ -171,5 +187,34 @@ struct TeleportViewModelTests {
         await viewModel.search()
 
         #expect(viewModel.status == .failure(.searchUnavailable))
+    }
+
+    @Test(arguments: [
+        (LocationControllerError.unreachable, TeleportViewModel.Failure.deviceUnreachable),
+        (LocationControllerError.notPaired, TeleportViewModel.Failure.deviceNotPaired),
+    ])
+    func submitFailureSaysWhatToFix(
+        error: LocationControllerError, failure: TeleportViewModel.Failure
+    ) async {
+        let viewModel = makeViewModel(failingWith: error)
+        viewModel.choose(latitude: -12.06398, longitude: -77.0392)
+
+        await viewModel.submit()
+
+        #expect(viewModel.status == .failure(failure))
+    }
+
+    @Test(arguments: [
+        (LocationControllerError.unreachable, TeleportViewModel.Failure.deviceUnreachable),
+        (LocationControllerError.notPaired, TeleportViewModel.Failure.deviceNotPaired),
+    ])
+    func clearFailureSaysWhatToFix(
+        error: LocationControllerError, failure: TeleportViewModel.Failure
+    ) async {
+        let viewModel = makeViewModel(failingWith: error)
+
+        await viewModel.clear()
+
+        #expect(viewModel.status == .failure(failure))
     }
 }

@@ -173,6 +173,38 @@
         }
       }
     },
+    "teleport.status.deviceNotPaired" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pairing file missing or invalid. Import it again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivo de emparejamiento ausente o inválido. Impórtalo de nuevo"
+          }
+        }
+      }
+    },
+    "teleport.status.deviceUnreachable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone not reachable. Turn on LocalDevVPN"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone no disponible. Activa LocalDevVPN"
+          }
+        }
+      }
+    },
     "teleport.status.loading" : {
       "localizations" : {
         "en" : {

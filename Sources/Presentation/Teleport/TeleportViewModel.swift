@@ -12,11 +12,13 @@ public final class TeleportViewModel {
         case failure(Failure)
     }
 
-    public enum Failure: Equatable {
+    public enum Failure: Equatable, Sendable {
         case notANumber
         case outOfRange
         case placeNotFound
         case searchUnavailable
+        case deviceUnreachable
+        case deviceNotPaired
         case unexpected
     }
 
@@ -78,7 +80,7 @@ public final class TeleportViewModel {
         } catch is DomainError {
             status = .failure(.outOfRange)
         } catch {
-            status = .failure(.unexpected)
+            status = .failure(failure(for: error))
         }
     }
 
@@ -88,7 +90,15 @@ public final class TeleportViewModel {
             try await clearLocation.execute()
             status = .cleared
         } catch {
-            status = .failure(.unexpected)
+            status = .failure(failure(for: error))
+        }
+    }
+
+    private func failure(for error: any Error) -> Failure {
+        switch error {
+        case LocationControllerError.unreachable: .deviceUnreachable
+        case LocationControllerError.notPaired: .deviceNotPaired
+        default: .unexpected
         }
     }
 }
