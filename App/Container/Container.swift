@@ -11,20 +11,17 @@ struct Container {
     let searchPlace: SearchPlaceHandler
     let pairDevice: PairDeviceHandler
     let checkPairing: CheckPairingHandler
-    let getSimulatedLocation: GetSimulatedLocationHandler
 
     init() {
         let pairingFile = URL.applicationSupportDirectory.appending(path: "pairing.plist")
         let keepAlive = BackgroundKeepAlive()
-        let store = UserDefaultsSimulationStore()
         let controller = KeepAliveLocationController(
             RefreshingLocationController(DeviceLocationController(pairingFile: pairingFile)), keepAlive: keepAlive
         )
         let pairer = KeepAliveDevicePairer(IdevicePairer(pairingFile: pairingFile), keepAlive: keepAlive)
 
-        self.setLocation = SetLocationHandler(controller: controller, store: store)
-        self.clearLocation = ClearLocationHandler(controller: controller, store: store)
-        self.getSimulatedLocation = GetSimulatedLocationHandler(store: store)
+        self.setLocation = SetLocationHandler(controller: controller)
+        self.clearLocation = ClearLocationHandler(controller: controller)
         self.searchPlace = SearchPlaceHandler(searcher: MapKitPlaceSearcher())
         self.pairDevice = PairDeviceHandler(pairer: pairer)
         self.checkPairing = CheckPairingHandler(pairer: pairer)
@@ -34,8 +31,7 @@ struct Container {
         TeleportViewModel(
             setLocation: setLocation,
             clearLocation: clearLocation,
-            searchPlace: searchPlace,
-            getSimulatedLocation: getSimulatedLocation
+            searchPlace: searchPlace
         )
     }
 

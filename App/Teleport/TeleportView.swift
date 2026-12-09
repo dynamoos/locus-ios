@@ -52,7 +52,6 @@ struct TeleportView: View {
         .animation(.snappy, value: viewModel.simulated)
         .task(id: viewModel.status) { await dismissStatusLater() }
         .onAppear { tracker.start() }
-        .task { await viewModel.restore() }
         .onChange(of: userLocation?.latitude) {
             // The first position centers the map, and so does the first real one after going back.
             guard !hasCentered || recentersOnRealFix, userLocation != nil else { return }

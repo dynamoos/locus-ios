@@ -28,27 +28,23 @@ struct TeleportViewModelTests {
     }
 
     private func makeViewModel(
-        searcher: any PlaceSearcher = FakePlaceSearcher(),
-        store: FakeSimulationStore = FakeSimulationStore()
+        searcher: any PlaceSearcher = FakePlaceSearcher()
     ) -> (TeleportViewModel, FakeLocationController) {
         let fake = FakeLocationController()
         let viewModel = TeleportViewModel(
-            setLocation: SetLocationHandler(controller: fake, store: store),
-            clearLocation: ClearLocationHandler(controller: fake, store: store),
-            searchPlace: SearchPlaceHandler(searcher: searcher),
-            getSimulatedLocation: GetSimulatedLocationHandler(store: store)
+            setLocation: SetLocationHandler(controller: fake),
+            clearLocation: ClearLocationHandler(controller: fake),
+            searchPlace: SearchPlaceHandler(searcher: searcher)
         )
         return (viewModel, fake)
     }
 
     private func makeViewModel(failingWith error: LocationControllerError) -> TeleportViewModel {
         let controller = FailingController(error: error)
-        let store = FakeSimulationStore()
         return TeleportViewModel(
-            setLocation: SetLocationHandler(controller: controller, store: store),
-            clearLocation: ClearLocationHandler(controller: controller, store: store),
-            searchPlace: SearchPlaceHandler(searcher: FakePlaceSearcher()),
-            getSimulatedLocation: GetSimulatedLocationHandler(store: store)
+            setLocation: SetLocationHandler(controller: controller),
+            clearLocation: ClearLocationHandler(controller: controller),
+            searchPlace: SearchPlaceHandler(searcher: FakePlaceSearcher())
         )
     }
 
@@ -290,16 +286,5 @@ struct TeleportViewModelTests {
         viewModel.dismissStatus()
 
         #expect(viewModel.status == .idle)
-    }
-
-    @Test func restoresThePointSimulatedBeforeReopening() async throws {
-        let store = FakeSimulationStore()
-        let lima = try Coordinates(latitude: -12.06398, longitude: -77.0392)
-        await store.save(lima)
-        let (viewModel, _) = makeViewModel(store: store)
-
-        await viewModel.restore()
-
-        #expect(viewModel.simulated == lima)
     }
 }

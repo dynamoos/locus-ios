@@ -37,22 +37,15 @@ public final class TeleportViewModel {
     private let setLocation: SetLocationHandler
     private let clearLocation: ClearLocationHandler
     private let searchPlace: SearchPlaceHandler
-    private let getSimulatedLocation: GetSimulatedLocationHandler
 
     public init(
         setLocation: SetLocationHandler,
         clearLocation: ClearLocationHandler,
-        searchPlace: SearchPlaceHandler,
-        getSimulatedLocation: GetSimulatedLocationHandler
+        searchPlace: SearchPlaceHandler
     ) {
         self.setLocation = setLocation
         self.clearLocation = clearLocation
         self.searchPlace = searchPlace
-        self.getSimulatedLocation = getSimulatedLocation
-    }
-
-    public func restore() async {
-        simulated = await getSimulatedLocation.execute()
     }
 
     public func choose(latitude: Double, longitude: Double) {
