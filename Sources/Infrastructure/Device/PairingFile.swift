@@ -2,20 +2,23 @@ import Foundation
 import IdeviceFFI
 
 /// Remote pairing record for the device's developer services.
-enum PairingFile {
-    /// Checks that the bytes form a readable pairing record.
+final class PairingFile {
+    let handle: OpaquePointer
+
+    /// Reads a pairing record from its bytes.
     ///
     /// - Throws: If idevice rejects the bytes.
-    static func validate(_ data: Data) throws {
+    init(_ data: Data) throws {
         var handle: OpaquePointer?
         let failure = data.withUnsafeBytes { raw in
             rp_pairing_file_from_bytes(raw.bindMemory(to: UInt8.self).baseAddress, UInt(raw.count), &handle)
         }
-        if let failure {
-            let message = failure.pointee.message.map { String(cString: $0) } ?? "Invalid pairing file"
-            idevice_error_free(failure)
-            throw IdeviceError(message: message)
-        }
+        try IdeviceError.check(failure)
+        guard let handle else { throw IdeviceError(message: "Empty pairing file") }
+        self.handle = handle
+    }
+
+    deinit {
         rp_pairing_file_free(handle)
     }
 }
