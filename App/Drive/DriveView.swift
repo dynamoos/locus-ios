@@ -7,14 +7,27 @@ struct DriveView: View {
     @State private var camera: MapCameraPosition = .automatic
 
     var body: some View {
-        LocationMap(
-            pins: pins,
-            path: path,
-            camera: $camera,
-            onTap: { latitude, longitude in
-                Task { await viewModel.choose(latitude: latitude, longitude: longitude) }
+        VStack(spacing: 12) {
+            LocationMap(
+                pins: pins,
+                path: path,
+                camera: $camera,
+                onTap: { latitude, longitude in
+                    viewModel.choose(latitude: latitude, longitude: longitude)
+                }
+            )
+            HStack {
+                Button("drive.clear") {
+                    viewModel.clear()
+                }
+                Button("drive.planRoute") {
+                    Task { await viewModel.planRoute() }
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(viewModel.start == nil || viewModel.destination == nil)
             }
-        )
+            .padding(.horizontal)
+        }
     }
 
     private var pins: [MapPin] {
