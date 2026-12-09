@@ -14,6 +14,12 @@ struct TeleportViewModelTests {
         }
     }
 
+    private struct OfflineSearcher: PlaceSearcher {
+        func search(_ query: String) async throws -> [Place] {
+            throw PlaceSearchError.unavailable
+        }
+    }
+
     private func makeViewModel(
         searcher: any PlaceSearcher = FakePlaceSearcher()
     ) -> (TeleportViewModel, FakeLocationController) {
@@ -156,5 +162,14 @@ struct TeleportViewModelTests {
         await viewModel.search()
 
         #expect(viewModel.status == .failure(.unexpected))
+    }
+
+    @Test func searchWithoutConnectionAsksToCheckIt() async {
+        let (viewModel, _) = makeViewModel(searcher: OfflineSearcher())
+        viewModel.searchText = "lima"
+
+        await viewModel.search()
+
+        #expect(viewModel.status == .failure(.searchUnavailable))
     }
 }

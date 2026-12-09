@@ -81,6 +81,7 @@ struct TeleportView: View {
         case .failure(.notANumber): "teleport.status.notANumber"
         case .failure(.outOfRange): "teleport.status.outOfRange"
         case .failure(.placeNotFound): "teleport.status.placeNotFound"
+        case .failure(.searchUnavailable): "teleport.status.searchUnavailable"
         case .failure(.unexpected): "teleport.status.unexpected"
         }
     }

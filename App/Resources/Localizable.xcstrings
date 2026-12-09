@@ -237,6 +237,22 @@
         }
       }
     },
+    "teleport.status.searchUnavailable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search unavailable. Check your connection"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Búsqueda no disponible. Revisa tu conexión"
+          }
+        }
+      }
+    },
     "teleport.status.success" : {
       "localizations" : {
         "en" : {

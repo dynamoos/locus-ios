@@ -9,7 +9,14 @@ public struct MapKitPlaceSearcher: PlaceSearcher {
         let request = MKLocalSearch.Request()
         request.naturalLanguageQuery = query
 
-        let response = try await MKLocalSearch(request: request).start()
+        let response: MKLocalSearch.Response
+        do {
+            response = try await MKLocalSearch(request: request).start()
+        } catch MKError.placemarkNotFound {
+            return []
+        } catch {
+            throw PlaceSearchError.unavailable
+        }
 
         return response.mapItems.compactMap { item in
             let coordinate = item.placemark.coordinate

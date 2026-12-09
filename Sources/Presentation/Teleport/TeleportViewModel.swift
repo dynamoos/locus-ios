@@ -16,6 +16,7 @@ public final class TeleportViewModel {
         case notANumber
         case outOfRange
         case placeNotFound
+        case searchUnavailable
         case unexpected
     }
 
@@ -74,6 +75,8 @@ public final class TeleportViewModel {
             }
             choose(latitude: place.coordinates.latitude, longitude: place.coordinates.longitude)
             status = .idle
+        } catch PlaceSearchError.unavailable {
+            status = .failure(.searchUnavailable)
         } catch {
             status = .failure(.unexpected)
         }
