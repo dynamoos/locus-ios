@@ -59,6 +59,17 @@ struct DriveView: View {
                 }
             }
             .padding(.horizontal)
+            Picker("drive.speed", selection: $viewModel.speedOption) {
+                ForEach(DriveViewModel.SpeedOption.allCases, id: \.self) { option in
+                    Text(title(for: option)).tag(option)
+                }
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal)
+            if let speed = viewModel.speed {
+                Text(String(format: "%g km/h", speed.kilometersPerHour))
+                    .foregroundStyle(.secondary)
+            }
             if let errorText {
                 Text(errorText)
                     .foregroundStyle(.red)
@@ -96,6 +107,15 @@ struct DriveView: View {
             ))
         }
         return result
+    }
+
+    private func title(for option: DriveViewModel.SpeedOption) -> LocalizedStringKey {
+        switch option {
+        case .walking: "drive.speed.walk"
+        case .cycling: "drive.speed.bike"
+        case .driving: "drive.speed.drive"
+        case .custom: "drive.speed.custom"
+        }
     }
 
     private var errorText: LocalizedStringKey? {
