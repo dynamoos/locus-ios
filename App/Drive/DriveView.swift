@@ -4,11 +4,28 @@ import Presentation
 import SwiftUI
 
 struct DriveView: View {
-    let viewModel: DriveViewModel
+    @Bindable var viewModel: DriveViewModel
     @State private var camera: MapCameraPosition = .automatic
 
     var body: some View {
         VStack(spacing: 12) {
+            SearchBar(text: $viewModel.searchText) {
+                Task {
+                    await viewModel.search()
+                    if viewModel.status == .idle, let found = viewModel.destination ?? viewModel.start {
+                        camera = .region(
+                            MKCoordinateRegion(
+                                center: CLLocationCoordinate2D(
+                                    latitude: found.latitude,
+                                    longitude: found.longitude
+                                ),
+                                span: MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02)
+                            )
+                        )
+                    }
+                }
+            }
+            .padding(.horizontal)
             LocationMap(
                 pins: pins,
                 path: path,
