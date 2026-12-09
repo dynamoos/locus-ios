@@ -4,11 +4,23 @@ import SwiftUI
 struct SearchBar: View {
     @Binding var text: String
     let onSubmit: () -> Void
+    var onUse: (Double, Double) -> Void = { _, _ in }
+    @State private var isShowingCoordinates = false
 
     var body: some View {
-        TextField("search.placeholder", text: $text)
-            .textFieldStyle(.roundedBorder)
-            .submitLabel(.search)
-            .onSubmit(onSubmit)
+        HStack {
+            TextField("search.placeholder", text: $text)
+                .textFieldStyle(.roundedBorder)
+                .submitLabel(.search)
+                .onSubmit(onSubmit)
+            Button {
+                isShowingCoordinates = true
+            } label: {
+                Image(systemName: "number")
+            }
+        }
+        .sheet(isPresented: $isShowingCoordinates) {
+            CoordinatesForm(onUse: onUse)
+        }
     }
 }
