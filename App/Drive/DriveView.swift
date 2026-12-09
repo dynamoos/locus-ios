@@ -15,20 +15,15 @@ struct DriveView: View {
                     Task {
                         await viewModel.search()
                         if viewModel.status == .idle, let found = viewModel.destination ?? viewModel.start {
-                            camera = .region(
-                                MKCoordinateRegion(
-                                    center: CLLocationCoordinate2D(
-                                        latitude: found.latitude,
-                                        longitude: found.longitude
-                                    ),
-                                    span: MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02)
-                                )
-                            )
+                            camera = .centered(latitude: found.latitude, longitude: found.longitude)
                         }
                     }
                 },
                 onUse: { latitude, longitude in
                     viewModel.choose(latitude: latitude, longitude: longitude)
+                    if let found = viewModel.destination ?? viewModel.start {
+                        camera = .centered(latitude: found.latitude, longitude: found.longitude)
+                    }
                 }
             )
             .padding(.horizontal)
@@ -98,6 +93,7 @@ struct DriveView: View {
             }
             .padding(.horizontal)
         }
+        .disabled(viewModel.status == .loading)
     }
 
     private var pins: [MapPin] {

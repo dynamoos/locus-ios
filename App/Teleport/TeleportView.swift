@@ -14,20 +14,15 @@ struct TeleportView: View {
                     Task {
                         await viewModel.search()
                         if viewModel.status == .idle, let chosen = viewModel.chosen {
-                            camera = .region(
-                                MKCoordinateRegion(
-                                    center: CLLocationCoordinate2D(
-                                        latitude: chosen.latitude,
-                                        longitude: chosen.longitude
-                                    ),
-                                    span: MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02)
-                                )
-                            )
+                            camera = .centered(latitude: chosen.latitude, longitude: chosen.longitude)
                         }
                     }
                 },
                 onUse: { latitude, longitude in
                     viewModel.choose(latitude: latitude, longitude: longitude)
+                    if let chosen = viewModel.chosen {
+                        camera = .centered(latitude: chosen.latitude, longitude: chosen.longitude)
+                    }
                 }
             )
 

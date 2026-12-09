@@ -391,40 +391,6 @@
         }
       }
     },
-    "teleport.latitude" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Latitude"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Latitud"
-          }
-        }
-      }
-    },
-    "teleport.longitude" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Longitude"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Longitud"
-          }
-        }
-      }
-    },
     "teleport.setLocation" : {
       "localizations" : {
         "en" : {
