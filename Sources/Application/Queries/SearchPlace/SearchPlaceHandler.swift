@@ -9,9 +9,9 @@ public struct SearchPlaceHandler: Sendable {
         self.searcher = searcher
     }
 
-    public func execute(_ command: SearchPlaceCommand) async throws -> Place? {
-        let query = command.query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return nil }
-        return try await searcher.search(query).first
+    public func execute(_ query: SearchPlaceQuery) async throws -> Place? {
+        let text = query.query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return nil }
+        return try await searcher.search(text).first
     }
 }

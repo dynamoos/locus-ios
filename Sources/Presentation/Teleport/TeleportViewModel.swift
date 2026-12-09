@@ -67,8 +67,8 @@ public final class TeleportViewModel {
     public func search() async {
         status = .loading
         do {
-            let command = SearchPlaceCommand(query: searchText)
-            guard let place = try await searchPlace.execute(command) else {
+            let query = SearchPlaceQuery(query: searchText)
+            guard let place = try await searchPlace.execute(query) else {
                 status = .failure(.placeNotFound)
                 return
             }
