@@ -31,11 +31,13 @@ targets:
           - location
         UIAppFonts:
           - Comfortaa-Bold.ttf
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageName: LaunchPin
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.agomez.locus
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: FBCZQH5M6J
         SWIFT_VERSION: "6.0"
