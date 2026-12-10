@@ -7,6 +7,10 @@ xcuserdata/
 .DS_Store
 *.xcodeproj
 
+# Personal signing values
+Config/Signing.xcconfig
+.engram/
+
 # Built by scripts/build-idevice.sh
 Vendor/IdeviceFFI.xcframework/
 Vendor/.idevice-src/

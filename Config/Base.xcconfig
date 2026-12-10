@@ -1,0 +1,5 @@
+// Signing defaults. Put your own values in Signing.xcconfig (copy Signing.example.xcconfig); it is not committed.
+PRODUCT_BUNDLE_IDENTIFIER = com.example.locus
+DEVELOPMENT_TEAM =
+
+#include? "Signing.xcconfig"

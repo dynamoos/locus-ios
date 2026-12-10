@@ -24,6 +24,6 @@ Thanks for helping. Small, focused changes are the easiest to review.
 - [ ] `swift test` passes.
 - [ ] The app builds for an iPhone (`xcodebuild -scheme Locus -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build`).
 - [ ] Changes touching the device were tried on a real iPhone, and the PR says which iOS version.
-- [ ] No personal signing values (team ID, bundle ID) in the diff.
+- [ ] No personal signing values in the diff: they belong in the ignored `Config/Signing.xcconfig`.
 
 By contributing you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).

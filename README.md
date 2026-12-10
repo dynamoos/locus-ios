@@ -15,8 +15,9 @@ Locus picks a point on the map and makes the whole system (Maps, every app) beli
 
 ```bash
 ./scripts/build-idevice.sh   # builds idevice once (Rust, ~10 min)
+cp Config/Signing.example.xcconfig Config/Signing.xcconfig   # your team and bundle ID
 xcodegen generate            # creates Locus.xcodeproj
-open Locus.xcodeproj         # set your team, then Run on your iPhone
+open Locus.xcodeproj         # Run on your iPhone
 ```
 
 Then, on the iPhone: open Locus › gear › **Pair**, and confirm the code in **Settings › Privacy & Security › Developer Mode**.
@@ -36,7 +37,7 @@ Then, on the iPhone: open Locus › gear › **Pair**, and confirm the code in *
 
 1. **Build idevice.** `./scripts/build-idevice.sh` clones idevice at a pinned commit and builds `Vendor/IdeviceFFI.xcframework`. It is not committed because of its size.
 2. **Generate the project.** `xcodegen generate`. The Xcode project is generated from `project.yml` and is not committed.
-3. **Sign.** In `project.yml`, change `DEVELOPMENT_TEAM` and `PRODUCT_BUNDLE_IDENTIFIER` to your own, then regenerate.
+3. **Sign.** Copy `Config/Signing.example.xcconfig` to `Config/Signing.xcconfig` and fill in your team ID and bundle identifier. That file is ignored by git.
 4. **Run** the `Locus` scheme on your iPhone.
 5. **Pair once.** With Wi-Fi and LocalDevVPN connected, open the gear › **Pair**. Go to Settings › Privacy & Security › Developer Mode, tap **Pair with Locus-XXXX** and type the code Locus shows.
 
